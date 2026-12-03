@@ -102,8 +102,6 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
     return this.filteredRows.slice(0, this.renderLimit);
   }
 
-  @action
-
   noop(event: Event) {
     event.preventDefault();
   }
@@ -155,24 +153,16 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
       this.closeAvailableFields();
     } else {
       this.displayAvailableFields = true;
-      next(this, () => {
-        this.dropdownVisibility = 'visible';
-
-        later(
-          this,
-          () => {
-            document.querySelector<HTMLInputElement>('.available-fields-wrapper input')?.focus();
-          },
-          150
-        );
-      });
+      next(this, this.dropdownBecameVisible);
     }
   }
 
   @action
   closeAvailableFields(): void {
+    if (!this.displayAvailableFields) return;
+
     this.dropdownVisibility = 'invisible';
-    later(this, this.dropdownBecameVisible, 300);
+    later(this, this.dropdownBecameHidden, 300);
   }
 
   @action
@@ -210,6 +200,12 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
     this.dropdownVisibility = 'visible';
 
     later(this, this.focusSearchInput, 150);
+  }
+
+  private dropdownBecameHidden(): void {
+    this.displayAvailableFields = false;
+    this.searchColumnDefinitionKeyword = '';
+    this.resetRenderedRows();
   }
 
   private focusSearchInput(): void {
