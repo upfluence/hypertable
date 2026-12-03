@@ -15,6 +15,8 @@ type IndexedField = { row: FieldRow; searchableName: string };
 type IndexedCluster = { header: ClusterRow | null; fields: IndexedField[] };
 
 export const PAGE_SIZE = 100;
+const DROPDOWN_HIDE_DELAY = 300;
+const DROPDOWN_FOCUS_DELAY = 150;
 
 interface HyperTableV2ManageColumnsArgs {
   handler: TableHandler;
@@ -162,7 +164,7 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
     if (!this.displayAvailableFields) return;
 
     this.dropdownVisibility = 'invisible';
-    later(this, this.dropdownBecameHidden, 300);
+    later(this, this.dropdownBecameHidden, DROPDOWN_HIDE_DELAY);
   }
 
   @action
@@ -199,7 +201,7 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
   private dropdownBecameVisible(): void {
     this.dropdownVisibility = 'visible';
 
-    later(this, this.focusSearchInput, 150);
+    later(this, this.focusSearchInput, DROPDOWN_FOCUS_DELAY);
   }
 
   private dropdownBecameHidden(): void {
