@@ -38,40 +38,44 @@
             data-control-name="column_definitions_search_input"
           />
         </div>
-        <div class="fields-list">
-          {{#each-in this.orderedFilteredClusters as |clusterName fields|}}
-            {{#if clusterName}}
+        <div
+          class="fields-list"
+          {{did-insert this.registerFieldsList}}
+          {{will-destroy this.unregisterFieldsList}}
+          {{on-bottom-reached this.renderMore offset=200}}
+        >
+          {{#each this.renderedRows key="id" as |row|}}
+            {{#if (eq row.type "cluster")}}
               <div class="cluster-name font-weight-semibold margin-top-px-6">
-                {{clusterName}}
+                {{row.name}}
               </div>
-            {{/if}}
-            {{#each fields as |field|}}
+            {{else}}
               <div
                 class="field"
                 role="button"
                 {{on "mousedown" this.noop}}
-                {{on "click" (fn this.columnVisibilityUpdate field)}}
+                {{on "click" (fn this.columnVisibilityUpdate row.definition)}}
               >
-                {{#if field.isLoading}}
+                {{#if (this.isLoading row.definition)}}
                   <div><OSS::Icon @icon="fa-spinner fa-spin" /></div>
                 {{else}}
                   <OSS::Checkbox
-                    @checked={{field.visible}}
-                    @onChange={{fn this.columnVisibilityUpdate field}}
+                    @checked={{this.isVisible row.definition}}
+                    @onChange={{fn this.columnVisibilityUpdate row.definition}}
                     @size="sm"
-                    data-control-name={{concat "column_definition_toggle_checkbox_" field.definition.key}}
+                    data-control-name={{concat "column_definition_toggle_checkbox_" row.definition.key}}
                   />
                 {{/if}}
                 <div class="margin-left-px-6">
-                  {{field.definition.name}}
+                  {{row.definition.name}}
                 </div>
               </div>
-            {{/each}}
+            {{/if}}
           {{else}}
             <div class="field margin-top-md">
               {{t "hypertable.features.manage_fields.no_columns"}}
             </div>
-          {{/each-in}}
+          {{/each}}
         </div>
       </div>
     </div>

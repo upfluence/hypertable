@@ -1,17 +1,20 @@
-import { set, action } from '@ember/object';
+import { action } from '@ember/object';
 import { later, next } from '@ember/runloop';
 import { compare, isEmpty } from '@ember/utils';
 import Component from '@glimmer/component';
-import { tracked } from '@glimmer/tracking';
+import { cached, tracked } from '@glimmer/tracking';
 
 import TableHandler from '@upfluence/hypertable/core/handler';
 import { ColumnDefinition } from '@upfluence/hypertable/core/interfaces';
 
-type ManagedColumn = {
-  definition: ColumnDefinition;
-  visible: boolean;
-  isLoading: boolean;
-};
+type ClusterRow = { id: string; type: 'cluster'; name: string };
+type FieldRow = { id: string; type: 'field'; definition: ColumnDefinition };
+type Row = ClusterRow | FieldRow;
+
+type IndexedField = { row: FieldRow; searchableName: string };
+type IndexedCluster = { header: ClusterRow | null; fields: IndexedField[] };
+
+export const PAGE_SIZE = 100;
 
 interface HyperTableV2ManageColumnsArgs {
   handler: TableHandler;
@@ -23,7 +26,12 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
   @tracked activeColumnCategory: null | string = null;
   @tracked searchColumnDefinitionKeyword: null | string = null;
   @tracked dropdownVisibility: 'visible' | 'invisible' = 'invisible';
+  @tracked renderLimit: number = PAGE_SIZE;
+  @tracked loadingKeys: Set<string> = new Set();
 
+  fieldsListElement: HTMLElement | null = null;
+
+  @cached
   get _columnCategories(): string[] {
     return (this.args.handler.columnDefinitions || [])
       .reduce((categories: string[], columnDefinition) => {
@@ -35,68 +43,110 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
       .sort((a, b) => a.localeCompare(b));
   }
 
-  get orderedFilteredClusters(): Map<string, ManagedColumn[]> {
-    const fields = (this.args.handler.columnDefinitions || [])
-      .filter((columnDefinition) => {
-        const search = (this.searchColumnDefinitionKeyword || '').toLowerCase();
-        const hasSearched =
-          !this.searchColumnDefinitionKeyword || columnDefinition.name.toLowerCase().indexOf(search) >= 0;
-        const hasActiveGroup = !this.activeColumnCategory || columnDefinition.category === this.activeColumnCategory;
-        return hasActiveGroup && hasSearched;
-      })
-      .sort((a, b) => compare(a.name, b.name));
+  @cached
+  get _indexedClusters(): IndexedCluster[] {
+    const clusters = new Map<string, IndexedField[]>();
 
-    return this.groupByClusteringKey(fields);
+    [...(this.args.handler.columnDefinitions ?? [])]
+      .sort((a, b) => compare(a.name, b.name))
+      .forEach((definition) => {
+        const clusterKey = (definition.clustering_key === 'twitter' ? 'x' : definition.clustering_key) ?? '';
+        const field = {
+          row: { id: `field:${definition.key}`, type: 'field' as const, definition },
+          searchableName: (definition.name || '').toLowerCase()
+        };
+
+        const cluster = clusters.get(clusterKey);
+        if (cluster) {
+          cluster.push(field);
+        } else {
+          clusters.set(clusterKey, [field]);
+        }
+      });
+
+    return [...clusters]
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .map(([name, fields]) => ({
+        header: name ? { id: `cluster:${name}`, type: 'cluster' as const, name } : null,
+        fields
+      }));
   }
 
-  groupByClusteringKey(columnDefinitions: ColumnDefinition[]): Map<string, ManagedColumn[]> {
-    const map = new Map();
+  @cached
+  get _visibleKeys(): Set<string> {
+    return new Set(this.args.handler.columns.map((column) => column?.definition?.key));
+  }
 
-    columnDefinitions.forEach((columnDefinition) => {
-      if (this.args.handler.columns.length > 0 && columnDefinition.position?.sticky) {
-        return;
-      }
-      const key = columnDefinition.clustering_key === 'twitter' ? 'x' : columnDefinition.clustering_key;
-      const cluster = map.get(key);
-      const manageColumn: ManagedColumn = {
-        definition: columnDefinition,
-        visible: !isEmpty(this.args.handler.columns.find((column) => column?.definition.key === columnDefinition.key)),
-        isLoading: false
-      };
+  @cached
+  get filteredRows(): Row[] {
+    const search = (this.searchColumnDefinitionKeyword || '').toLowerCase();
+    const hideStickyColumns = this.args.handler.columns.length > 0;
+    const rows: Row[] = [];
 
-      if (!cluster) {
-        map.set(key, [manageColumn]);
-      } else {
-        cluster.push(manageColumn);
-      }
+    this._indexedClusters.forEach(({ header, fields }) => {
+      const matchingFields = fields.filter(({ row: { definition }, searchableName }) => {
+        if (hideStickyColumns && definition.position?.sticky) return false;
+        if (this.activeColumnCategory && definition.category !== this.activeColumnCategory) return false;
+        return !search || searchableName.includes(search);
+      });
+
+      if (matchingFields.length === 0) return;
+      if (header) rows.push(header);
+      matchingFields.forEach(({ row }) => rows.push(row));
     });
 
-    return new Map([...map].sort((a, b) => a[0].localeCompare(b[0])));
+    return rows;
   }
+
+  get renderedRows(): Row[] {
+    return this.filteredRows.slice(0, this.renderLimit);
+  }
+
+  @action
 
   noop(event: Event) {
     event.preventDefault();
   }
 
   @action
-  columnVisibilityUpdate(column: ManagedColumn, event: PointerEvent): void {
-    set(column, 'isLoading', true);
-    event?.stopPropagation?.();
-    if (column.visible) {
-      this.args.handler.removeColumn(column.definition).then(() => {
-        set(column, 'isLoading', false);
-      });
-    } else {
-      this.args.handler.addColumn(column.definition).then(() => {
-        set(column, 'isLoading', false);
-        this.args.didInsertColumn?.();
-      });
+  registerFieldsList(element: HTMLElement): void {
+    this.fieldsListElement = element;
+  }
+
+  @action
+  unregisterFieldsList(): void {
+    this.fieldsListElement = null;
+  }
+
+  @action
+  renderMore(): void {
+    if (this.renderLimit < this.filteredRows.length) {
+      this.renderLimit += PAGE_SIZE;
     }
+  }
+
+  @action
+  columnVisibilityUpdate(definition: ColumnDefinition, event?: PointerEvent): void {
+    event?.stopPropagation?.();
+
+    if (this.isLoading(definition)) return;
+
+    this.setLoading(definition.key, true);
+    const update = this.isVisible(definition)
+      ? this.args.handler.removeColumn(definition)
+      : this.args.handler.addColumn(definition).then(() => {
+          this.args.didInsertColumn?.();
+        });
+
+    update.finally(() => {
+      this.setLoading(definition.key, false);
+    });
   }
 
   @action
   setFieldCategory(category: string): void {
     this.activeColumnCategory = category;
+    this.resetRenderedRows();
   }
 
   @action
@@ -122,18 +172,47 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
   @action
   closeAvailableFields(): void {
     this.dropdownVisibility = 'invisible';
-    later(
-      this,
-      () => {
-        this.displayAvailableFields = false;
-        this.searchColumnDefinitionKeyword = '';
-      },
-      300
-    );
+    later(this, this.dropdownBecameVisible, 300);
   }
 
   @action
   onSearchUpdate(value: string): void {
     this.searchColumnDefinitionKeyword = value;
+    this.resetRenderedRows();
+  }
+
+  private isVisible = (definition: ColumnDefinition): boolean => {
+    return this._visibleKeys.has(definition.key);
+  }
+
+  private isLoading = (definition: ColumnDefinition): boolean => {
+    return this.loadingKeys.has(definition.key);
+  }
+
+  private resetRenderedRows(): void {
+    this.renderLimit = PAGE_SIZE;
+    if (this.fieldsListElement) {
+      this.fieldsListElement.scrollTop = 0;
+    }
+  }
+
+  private setLoading(key: string, loading: boolean): void {
+    const loadingKeys = new Set(this.loadingKeys);
+    if (loading) {
+      loadingKeys.add(key);
+    } else {
+      loadingKeys.delete(key);
+    }
+    this.loadingKeys = loadingKeys;
+  }
+
+  private dropdownBecameVisible(): void {
+    this.dropdownVisibility = 'visible';
+
+    later(this, this.focusSearchInput, 150);
+  }
+
+  private focusSearchInput(): void {
+    document.querySelector<HTMLInputElement>('.available-fields-wrapper input')?.focus();
   }
 }
