@@ -1,4 +1,4 @@
-import { click, fillIn, render, waitFor } from '@ember/test-helpers';
+import { click, fillIn, find, findAll, render, triggerEvent, waitFor } from '@ember/test-helpers';
 
 import { setupIntl, type TestContext } from 'ember-intl/test-support';
 import { setupRenderingTest } from 'ember-qunit';
@@ -6,6 +6,7 @@ import hbs from 'htmlbars-inline-precompile';
 import { module, test } from 'qunit';
 import sinon from 'sinon';
 
+import { PAGE_SIZE } from '@upfluence/hypertable/components/hyper-table-v2/manage-columns';
 import TableHandler from '@upfluence/hypertable/core/handler';
 import { Column, ColumnDefinition } from '@upfluence/hypertable/core/interfaces';
 import { RowsFetcher, TableManager } from '@upfluence/hypertable/test-support';
@@ -313,6 +314,121 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
       assert.ok(upsertColumnsMock.calledOnce);
       assert.ok(fetchRowsMock.calledOnce);
       assert.ok(this.didInsertColumn.calledOnce);
+    });
+  });
+
+  module('when there are many column definitions', function (hooks) {
+    const DEFINITIONS_COUNT = PAGE_SIZE * 2 + 50;
+
+    async function scrollToBottom(): Promise<void> {
+      const list = find('.fields-list') as HTMLElement;
+      list.scrollTop = list.scrollHeight;
+      await triggerEvent(list, 'scroll');
+    }
+
+    hooks.beforeEach(function (this: TestContext) {
+      this.handler.columnDefinitions = Array.from({ length: DEFINITIONS_COUNT }, (_, index) =>
+        buildColumnDefinition(`field_${String(index).padStart(3, '0')}`, { category: 'influencer' })
+      );
+    });
+
+    test('it only renders the first page of fields', async function (assert) {
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE });
+      assert.dom('[data-control-name="column_definition_toggle_checkbox_field_000"]').exists();
+      assert.dom(`[data-control-name="column_definition_toggle_checkbox_field_${PAGE_SIZE}"]`).doesNotExist();
+    });
+
+    test('it renders the next page when the list is scrolled to its bottom', async function (assert) {
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+
+      await scrollToBottom();
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE * 2 });
+
+      await scrollToBottom();
+      assert.dom('.fields-list .field').exists({ count: DEFINITIONS_COUNT });
+
+      await scrollToBottom();
+      assert.dom('.fields-list .field').exists({ count: DEFINITIONS_COUNT });
+    });
+
+    test('it goes back to the first page when the search changes', async function (assert) {
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+      await scrollToBottom();
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE * 2 });
+
+      await fillIn('.search input', 'field_2');
+      assert.dom('.fields-list .field').exists({ count: 50 });
+
+      await fillIn('.search input', '');
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE });
+      assert.strictEqual(find('.fields-list')?.scrollTop, 0);
+    });
+
+    test('it goes back to the first page when the category changes', async function (assert) {
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+      await scrollToBottom();
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE * 2 });
+
+      await click('[data-control-name="field_category_toggle_influencer"]');
+      assert.dom('.fields-list .field').exists({ count: PAGE_SIZE });
+    });
+  });
+
+  module('when a column is toggled', function (hooks) {
+    hooks.beforeEach(function (this: TestContext) {
+      sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => Promise.resolve({ rows: [] }));
+    });
+
+    function fieldRow(name: string): Element | undefined {
+      return findAll('.fields-list .field').find((element) => element.textContent?.includes(name));
+    }
+
+    test('it keeps the other fields rendered', async function (this: TestContext, assert) {
+      sinon.stub(this.tableManager, 'upsertColumns').callsFake(() => {
+        return Promise.resolve({
+          columns: builderHelper([...COLUMNS, COLUMN_DEFINITIONS[4]], buildColumn) as Column[]
+        });
+      });
+
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+      const fooRow = fieldRow('Name: foo');
+
+      await click('[data-control-name="column_definition_toggle_checkbox_bar"] input');
+      await waitFor('[data-control-name="column_definition_toggle_checkbox_bar"] input:checked');
+
+      assert.strictEqual(fieldRow('Name: foo'), fooRow);
+      assert.dom('[data-control-name="column_definition_toggle_checkbox_bar"] input').isChecked();
+    });
+
+    test('it shows a spinner and ignores clicks while the column is being added', async function (this: TestContext, assert) {
+      let resolveUpsert: (value: { columns: Column[] }) => void = () => {};
+      const upsertColumnsMock = sinon.stub(this.tableManager, 'upsertColumns').callsFake(() => {
+        return new Promise((resolve) => {
+          resolveUpsert = resolve;
+        });
+      });
+
+      await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
+      await click('[data-control-name="manage-fields-button"]');
+      await click('[data-control-name="column_definition_toggle_checkbox_bar"] input');
+
+      assert.dom('[data-control-name="column_definition_toggle_checkbox_bar"]').doesNotExist();
+      assert.dom('.fa-spinner', fieldRow('Name: bar')).exists();
+
+      await click(fieldRow('Name: bar') as Element);
+      assert.ok(upsertColumnsMock.calledOnce);
+
+      resolveUpsert({ columns: builderHelper([...COLUMNS, COLUMN_DEFINITIONS[4]], buildColumn) as Column[] });
+      await waitFor('[data-control-name="column_definition_toggle_checkbox_bar"] input:checked');
+
+      assert.dom('.fa-spinner', fieldRow('Name: bar')).doesNotExist();
     });
   });
 });
