@@ -94,7 +94,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     this.args.handler.applyFilters(this.args.column, [
       { key: 'lower_bound', value: '' },
       { key: 'upper_bound', value: '' },
-      { key: this.movingOptionKey, value: value, extra: { timezone: this.timezone } }
+      { key: this.movingOptionKey, value, extra: { timezone: this.timezone } }
     ]);
   }
 

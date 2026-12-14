@@ -13,7 +13,7 @@ import {
 
 export const buildColumnDefinition = (key: string, extra?: { [key: string]: any }): ColumnDefinition => {
   const defaultColumnDefinition = {
-    key: key,
+    key,
     type: 'text',
     name: `Name: ${key}`,
     clustering_key: '',

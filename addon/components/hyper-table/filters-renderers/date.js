@@ -77,7 +77,7 @@ export default class DateFiltersRenderer extends FiltersRenderer {
 
   @action
   selectMovingDate(value) {
-    this.args.column.set('filters', [{ key: 'value', value: value, extra: { timezone: this.timezone } }]);
+    this.args.column.set('filters', [{ key: 'value', value, extra: { timezone: this.timezone } }]);
     this._currentMovingDateOption = value;
     this.args.manager.hooks.onColumnsChange('columns:change');
   }

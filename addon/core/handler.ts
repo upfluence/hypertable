@@ -207,7 +207,7 @@ export default class TableHandler {
    */
   async addColumn(definition: ColumnDefinition): Promise<void> {
     return this.tableManager
-      .upsertColumns({ columns: [...this.columns, ...[{ definition: definition, filters: [] }]] })
+      .upsertColumns({ columns: [...this.columns, ...[{ definition, filters: [] }]] })
       .then(({ columns }) => {
         this.reinitColumnsAndRows(columns);
       });
