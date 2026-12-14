@@ -68,8 +68,8 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     else this._currentDateValue = [];
   }
 
-  private _handleFlatpickrClick(e: any): void {
-    e.stopPropagation();
+  private _handleFlatpickrClick(event: any): void {
+    event.stopPropagation();
   }
 
   @action

@@ -106,8 +106,8 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
   }
 
   @action
-  orderColumn(e: MouseEvent): void {
-    e.stopPropagation();
+  orderColumn(event: MouseEvent): void {
+    event.stopPropagation();
 
     if (!this.args.column.definition.orderable) return;
 
@@ -115,8 +115,8 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
   }
 
   @action
-  toggleFilteringComponent(e: MouseEvent): void {
-    e?.stopPropagation?.();
+  toggleFilteringComponent(event: MouseEvent): void {
+    event?.stopPropagation?.();
 
     if (this.args.handler.tetherOn !== this.args.column.definition.key) this.args.handler.destroyTetherInstance();
 

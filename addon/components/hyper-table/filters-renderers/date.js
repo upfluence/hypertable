@@ -50,8 +50,8 @@ export default class DateFiltersRenderer extends FiltersRenderer {
     'This Year': 'this_year'
   });
 
-  _handleFlatpickrClick(e) {
-    e.stopPropagation();
+  _handleFlatpickrClick(event) {
+    event.stopPropagation();
   }
 
   @action
