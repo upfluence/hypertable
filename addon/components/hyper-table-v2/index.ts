@@ -131,13 +131,12 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
     if (
       !this.args.handler.rowsMeta ||
       (Array.isArray(this.args.handler.selection) && isEmpty(this.args.handler.selection))
-    ) {
+    )
       return 0;
-    }
 
-    if (this.args.handler.selection === 'all') {
+    if (this.args.handler.selection === 'all')
       return this.args.handler.rowsMeta.total - this.args.handler.exclusion.length;
-    }
+
     return this.args.handler.selection.length;
   }
 
@@ -188,9 +187,7 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
   setupInnerTableElement(element: HTMLElement): void {
     this.innerTableElement = element;
 
-    if (element) {
-      scheduleOnce('afterRender', this, this._setupInnerTableElement, this.innerTableElement);
-    }
+    if (element) scheduleOnce('afterRender', this, this._setupInnerTableElement, this.innerTableElement);
   }
 
   @action
@@ -228,9 +225,7 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
     if (this.args.handler.selection === 'all') {
       this.args.handler.updateExclusion(row);
       this.resetSelectionOnFullExclusion();
-    } else {
-      this.args.handler.updateSelection(row);
-    }
+    } else this.args.handler.updateSelection(row);
   }
 
   @action
@@ -240,18 +235,14 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
     event.preventDefault();
     event.stopPropagation();
 
-    if (!this.args.handler.updateSelectionRange(row)) {
-      this.toggleRowSelection(row);
-    }
+    if (!this.args.handler.updateSelectionRange(row)) this.toggleRowSelection(row);
   }
 
   @action
   scrollToEnd(): void {
     const table = this.innerTableElement;
 
-    if (table) {
-      scheduleOnce('afterRender', this, this._scrollToEnd, table);
-    }
+    if (table) scheduleOnce('afterRender', this, this._scrollToEnd, table);
   }
 
   @action
@@ -287,25 +278,22 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
     const desiredEvents = this.initialLoadAnimation?.replayOn ?? [];
     const desiredEventsSet = new Set(desiredEvents);
 
-    for (const event of this.registeredAnimationReplayEvents) {
+    for (const event of this.registeredAnimationReplayEvents)
       if (!desiredEventsSet.has(event)) {
         this.args.handler.off(event, this.onAnimationReplay);
         this.registeredAnimationReplayEvents.delete(event);
       }
-    }
 
-    for (const event of desiredEvents) {
+    for (const event of desiredEvents)
       if (!this.registeredAnimationReplayEvents.has(event)) {
         this.args.handler.on(event, this.onAnimationReplay);
         this.registeredAnimationReplayEvents.add(event);
       }
-    }
   }
 
   private unregisterAllAnimationReplayListeners(): void {
-    for (const event of this.registeredAnimationReplayEvents) {
-      this.args.handler.off(event, this.onAnimationReplay);
-    }
+    for (const event of this.registeredAnimationReplayEvents) this.args.handler.off(event, this.onAnimationReplay);
+
     this.registeredAnimationReplayEvents.clear();
   }
 
@@ -323,11 +311,8 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
   private _setupInnerTableElement(table: HTMLElement): void {
     table.addEventListener('scroll', () => {
       this.args.handler.destroyTetherInstance();
-      if (table.scrollLeft === table.scrollWidth - table.clientWidth) {
-        this.scrollableTable = false;
-      } else if (!this.scrollableTable) {
-        this.scrollableTable = true;
-      }
+      if (table.scrollLeft === table.scrollWidth - table.clientWidth) this.scrollableTable = false;
+      else if (!this.scrollableTable) this.scrollableTable = true;
     });
 
     this.computeScrollableTable();
@@ -346,18 +331,14 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
   };
 
   private activateInitialLoadAnimationIfNeeded(): void {
-    if (this.initialLoadAnimationPlayed || !this.initialLoadAnimation) {
-      return;
-    }
+    if (this.initialLoadAnimationPlayed || !this.initialLoadAnimation) return;
 
     this.initialLoadAnimationPlayed = true;
     this.initialLoadAnimationActive = true;
   }
 
   private finalizeInitialLoadAnimation(): void {
-    if (!this.initialLoadAnimationActive || !this.initialLoadAnimation) {
-      return;
-    }
+    if (!this.initialLoadAnimationActive || !this.initialLoadAnimation) return;
 
     if (this.args.handler.communicationError || this.args.handler.rows.length === 0) {
       this.initialLoadAnimationActive = false;
@@ -376,8 +357,7 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
   }
 
   private resetSelectionOnFullExclusion(): void {
-    if ((this.args.handler.rowsMeta?.total ?? 0) === this.args.handler.exclusion.length) {
+    if ((this.args.handler.rowsMeta?.total ?? 0) === this.args.handler.exclusion.length)
       this.args.handler.clearSelection();
-    }
   }
 }

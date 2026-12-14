@@ -41,9 +41,7 @@ export default class HyperTableV2FacetsLoader extends Component<FacetsLoaderArgs
     this.fetchFacets();
 
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this.appliedFacets = [];
-      }
+      if (columns.includes(args.column)) this.appliedFacets = [];
     });
   }
 
@@ -79,20 +77,16 @@ export default class HyperTableV2FacetsLoader extends Component<FacetsLoaderArgs
     if (this.ongoingFacetApply) return;
 
     this.ongoingFacetApply = true;
-    if (this.appliedFacets.includes(facet.identifier)) {
-      this.removeFacet(facet);
-    } else {
-      this.addFacet(facet);
-    }
+    if (this.appliedFacets.includes(facet.identifier)) this.removeFacet(facet);
+    else this.addFacet(facet);
   }
 
   private addFacet(facet: Facet): void {
     let facetFilter: Filter = { key: this.filteringKey, value: facet.identifier };
     const existingFilter = this.args.column.filters.find((filter) => filter.key === this.filteringKey);
 
-    if (existingFilter && !this.args.exclusive) {
+    if (existingFilter && !this.args.exclusive)
       facetFilter = { key: this.filteringKey, value: [existingFilter.value, facet.identifier].join(',') };
-    }
 
     this.args.handler
       .applyFilters(this.args.column, [facetFilter])
@@ -142,11 +136,8 @@ export default class HyperTableV2FacetsLoader extends Component<FacetsLoaderArgs
 
         const filterForKey = this.args.column.filters.find((v) => v.key === this.filteringKey);
 
-        if (filterForKey && !isEmpty(filterForKey.value)) {
-          this.appliedFacets = filterForKey.value.split(',');
-        } else {
-          this.appliedFacets = [];
-        }
+        if (filterForKey && !isEmpty(filterForKey.value)) this.appliedFacets = filterForKey.value.split(',');
+        else this.appliedFacets = [];
       })
       .finally(() => {
         this.loading = false;

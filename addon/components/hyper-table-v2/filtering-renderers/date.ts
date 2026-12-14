@@ -52,9 +52,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     this._currentMovingDateOption = filter ? filter.value : null;
     this.filterOption = this._currentMovingDateOption ? this.movingOptionKey : 'fixed';
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this._resetStates();
-      }
+      if (columns.includes(args.column)) this._resetStates();
     });
     this._initBounderingFilters();
   }
@@ -62,14 +60,12 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   private _initBounderingFilters(): void {
     const lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
     const upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
-    if (lowerBoundFilter && upperBoundFilter) {
+    if (lowerBoundFilter && upperBoundFilter)
       this._currentDateValue = [
         moment.unix(parseInt(lowerBoundFilter.value)).toDate(),
         moment.unix(parseInt(upperBoundFilter.value)).toDate()
       ];
-    } else {
-      this._currentDateValue = [];
-    }
+    else this._currentDateValue = [];
   }
 
   private _handleFlatpickrClick(e: any): void {
@@ -106,9 +102,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   selectFixedDate(value: any): void {
     const [fromDate, toDate] = value;
 
-    if (!(fromDate && toDate)) {
-      return;
-    }
+    if (!(fromDate && toDate)) return;
 
     this.sendEndOfTheDayOnDate(toDate);
     this.args.handler.applyFilters(this.args.column, [

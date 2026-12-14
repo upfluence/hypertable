@@ -67,13 +67,10 @@ export default EmberObject.extend({
   init() {
     this._super(...arguments);
 
-    if (!this.options?.features?.localStorage) {
-      return;
-    }
+    if (!this.options?.features?.localStorage) return;
 
-    if (!this.options.name) {
+    if (!this.options.name)
       throw new Error('[Hypertable] Trying to use localStorage store without a store name. Please set "options.name".');
-    }
 
     this.set('store', new LocalStorageStore(this.options.name));
   },
@@ -88,9 +85,7 @@ export default EmberObject.extend({
       columns
         .filter((column) => this.fields.find((field) => field.key === column.key))
         .map((column, index) => {
-          if (typeOf(column) !== 'instance') {
-            column = Column.create(column);
-          }
+          if (typeOf(column) !== 'instance') column = Column.create(column);
 
           let field = this.fields.find((field) => field.key === column.key);
 
@@ -138,9 +133,7 @@ export default EmberObject.extend({
     let removeRowNumber = 0;
     data.forEach((removeRow) => {
       const rowDataIndex = this.data.findIndex((row) => row.id === removeRow.id);
-      if (!(rowDataIndex > -1)) {
-        return;
-      }
+      if (!(rowDataIndex > -1)) return;
 
       this.data.splice(rowDataIndex, 1);
       removeRowNumber++;
@@ -159,9 +152,7 @@ export default EmberObject.extend({
   updateViews(views, predefinedViews) {
     this.set('views', views);
 
-    if (!predefinedViews) {
-      return;
-    }
+    if (!predefinedViews) return;
 
     predefinedViews = predefinedViews.filter((view) => !views.some((v) => get(v, 'name') === view.name));
     this.set('predefinedViews', predefinedViews);
@@ -183,16 +174,13 @@ export default EmberObject.extend({
     if (field.type === 'timestamp') field.set('type', 'date');
     if (field.type === 'rating') field.set('autosave', true);
 
-    if (DEFAULT_RENDERERS.includes(field.type)) {
-      return;
-    }
+    if (DEFAULT_RENDERERS.includes(field.type)) return;
 
     field.renderingComponent = field.renderingComponent || `crm/column-renderers/${dasherize(field.type)}`;
 
-    if (field.filterable) {
+    if (field.filterable)
       field.filtersRenderingComponent =
         field.filtersRenderingComponent || `crm/filters-renderers/${dasherize(field.type)}`;
-    }
   },
 
   toggleColumnVisibility(field, column) {
@@ -224,13 +212,9 @@ export default EmberObject.extend({
           field
         });
 
-        if (column && column.order) {
-          newColumn.orderBy = `${column.order.key}:${column.order.direction}`;
-        }
+        if (column && column.order) newColumn.orderBy = `${column.order.key}:${column.order.direction}`;
 
-        if (column && column.filters) {
-          newColumn.filters = column.filters;
-        }
+        if (column && column.filters) newColumn.filters = column.filters;
 
         this.set('columns', [...this.columns, newColumn]);
 
@@ -243,9 +227,7 @@ export default EmberObject.extend({
 
   refreshScrollableStatus() {
     const table = document.querySelector('.hypertable__table');
-    if (table) {
-      this.set('isScrollable', table.scrollWidth > table.offsetWidth);
-    }
+    if (table) this.set('isScrollable', table.scrollWidth > table.offsetWidth);
   },
 
   triggerTetherContainer(on, elementClass, options, backdrop = true, width) {
@@ -256,15 +238,10 @@ export default EmberObject.extend({
       scheduleOnce('afterRender', this, () => {
         var expandableList = document.querySelector(`.${elementClass}`);
 
-        if (width) {
-          expandableList.style.width = `${width}px`;
-        }
+        if (width) expandableList.style.width = `${width}px`;
 
-        if (this.tetherInstance) {
-          this.tetherInstance.setOptions(options);
-        } else {
-          this.set('tetherInstance', new Tether(options));
-        }
+        if (this.tetherInstance) this.tetherInstance.setOptions(options);
+        else this.set('tetherInstance', new Tether(options));
 
         setTimeout(() => {
           expandableList.classList.add(`${elementClass}--visible`);
@@ -278,16 +255,12 @@ export default EmberObject.extend({
     } else {
       this.set('tetherOn', null);
 
-      if (this.tetherInstance && this.tetherInstance.element) {
-        this.destroyTetherInstance();
-      }
+      if (this.tetherInstance && this.tetherInstance.element) this.destroyTetherInstance();
     }
   },
 
   destroyTetherInstance() {
-    if (!this.tetherInstance) {
-      return;
-    }
+    if (!this.tetherInstance) return;
 
     this.tetherInstance.element.remove();
     this.tetherInstance.destroy();

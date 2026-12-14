@@ -31,9 +31,7 @@ export default Component.extend(CellRendererMixin, {
   toggleList: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.tetherOn !== this.elementId) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn !== this.elementId) this.manager.destroyTetherInstance();
 
     this.manager.triggerTetherContainer(
       this.elementId,

@@ -25,12 +25,8 @@ export default Component.extend({
     if (this.manager.hooks.onRowClicked && !editStatus && !this.selection && !isAutosave)
       this.manager.hooks.onRowClicked(this.item, (this.column || {}).key);
 
-    if (this.manager.availableFieldsPanel) {
-      this.manager.toggleProperty('availableFieldsPanel');
-    }
+    if (this.manager.availableFieldsPanel) this.manager.toggleProperty('availableFieldsPanel');
 
-    if (this.manager.availableTableViews) {
-      this.manager.toggleProperty('availableTableViews');
-    }
+    if (this.manager.availableTableViews) this.manager.toggleProperty('availableTableViews');
   }
 });

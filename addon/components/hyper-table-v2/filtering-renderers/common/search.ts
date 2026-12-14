@@ -26,9 +26,7 @@ export default class HyperTableV2FilteringRenderersSearch extends Component<Hype
     const searchTerm = this.args.column.filters.find((filter) => filter.key === 'value');
     this.searchQuery = searchTerm?.value || '';
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this.searchQuery = '';
-      }
+      if (columns.includes(args.column)) this.searchQuery = '';
     });
   }
 

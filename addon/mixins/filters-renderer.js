@@ -15,14 +15,11 @@ export default Mixin.create({
   }),
 
   removeColumn: action(function () {
-    if (this.manager.tetherInstance) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherInstance) this.manager.destroyTetherInstance();
 
     this.manager.toggleColumnVisibility(this.column.field, this.column).then(() => {
-      if (this.manager.hooks.onColumnsChange) {
+      if (this.manager.hooks.onColumnsChange)
         this.manager.hooks.onColumnsChange('columns:change', { visibilityChanged: true });
-      }
     });
   })
 });

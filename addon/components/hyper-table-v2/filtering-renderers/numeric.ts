@@ -31,9 +31,7 @@ export default class HyperTableV2FilteringRenderersNumeric extends Component<Hyp
     super(owner, args);
 
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this._resetStates();
-      }
+      if (columns.includes(args.column)) this._resetStates();
     });
 
     this.initLowerBound();
@@ -65,9 +63,8 @@ export default class HyperTableV2FilteringRenderersNumeric extends Component<Hyp
 
   @action
   onExistenceFilterChange(value: string): Promise<void> {
-    if (value === 'without') {
-      this._resetStates();
-    }
+    if (value === 'without') this._resetStates();
+
     return this.args.handler.applyFilters(this.args.column, [
       { key: 'existence', value },
       { key: 'lower_bound', value: this.lowerBoundFilter },
@@ -110,20 +107,18 @@ export default class HyperTableV2FilteringRenderersNumeric extends Component<Hyp
   private initLowerBound(): void {
     this.lowerBoundFilter = '';
 
-    if (this.args.column.filters.find((filter) => filter.key === 'lower_bound')?.value) {
+    if (this.args.column.filters.find((filter) => filter.key === 'lower_bound')?.value)
       this.lowerBoundFilter = (
         parseInt(this.args.column.filters.find((filter) => filter.key === 'lower_bound')!.value) / this.multiplier
       ).toString();
-    }
   }
 
   private initUpperBound(): void {
     this.upperBoundFilter = '';
 
-    if (this.args.column.filters.find((filter) => filter.key === 'upper_bound')?.value) {
+    if (this.args.column.filters.find((filter) => filter.key === 'upper_bound')?.value)
       this.upperBoundFilter = (
         parseInt(this.args.column.filters.find((filter) => filter.key === 'upper_bound')!.value) / this.multiplier
       ).toString();
-    }
   }
 }

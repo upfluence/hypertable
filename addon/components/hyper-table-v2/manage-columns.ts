@@ -37,9 +37,9 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
   get _columnCategories(): string[] {
     return (this.args.handler.columnDefinitions || [])
       .reduce((categories: string[], columnDefinition) => {
-        if (!isEmpty(columnDefinition.category) && !categories.includes(columnDefinition.category)) {
+        if (!isEmpty(columnDefinition.category) && !categories.includes(columnDefinition.category))
           categories.push(columnDefinition.category);
-        }
+
         return categories;
       }, [])
       .sort((a, b) => a.localeCompare(b));
@@ -59,11 +59,8 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
         };
 
         const cluster = clusters.get(clusterKey);
-        if (cluster) {
-          cluster.push(field);
-        } else {
-          clusters.set(clusterKey, [field]);
-        }
+        if (cluster) cluster.push(field);
+        else clusters.set(clusterKey, [field]);
       });
 
     return [...clusters]
@@ -120,9 +117,7 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
 
   @action
   renderMore(): void {
-    if (this.renderLimit < this.filteredRows.length) {
-      this.renderLimit += PAGE_SIZE;
-    }
+    if (this.renderLimit < this.filteredRows.length) this.renderLimit += PAGE_SIZE;
   }
 
   @action
@@ -151,9 +146,8 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
 
   @action
   toggleAvailableFields(): void {
-    if (this.displayAvailableFields) {
-      this.closeAvailableFields();
-    } else {
+    if (this.displayAvailableFields) this.closeAvailableFields();
+    else {
       this.displayAvailableFields = true;
       next(this, this.dropdownBecameVisible);
     }
@@ -179,18 +173,14 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
 
   private resetRenderedRows(): void {
     this.renderLimit = PAGE_SIZE;
-    if (this.fieldsListElement) {
-      this.fieldsListElement.scrollTop = 0;
-    }
+    if (this.fieldsListElement) this.fieldsListElement.scrollTop = 0;
   }
 
   private setLoading(key: string, loading: boolean): void {
     const loadingKeys = new Set(this.loadingKeys);
-    if (loading) {
-      loadingKeys.add(key);
-    } else {
-      loadingKeys.delete(key);
-    }
+    if (loading) loadingKeys.add(key);
+    else loadingKeys.delete(key);
+
     this.loadingKeys = loadingKeys;
   }
 

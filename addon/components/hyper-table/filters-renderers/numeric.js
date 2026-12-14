@@ -24,17 +24,13 @@ export default Component.extend(FiltersRendererMixin, {
   currentExistenceFilter: computed('column.filters.[]', 'lowerBoundFilter', 'upperBoundFilter', function () {
     let _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
 
-    if (_existenceFilter) {
-      return _existenceFilter.value;
-    }
+    if (_existenceFilter) return _existenceFilter.value;
 
     return this.lowerBoundFilter || this.upperBoundFilter ? 'with' : null;
   }),
 
   _: observer('lowerBoundFilter', 'upperBoundFilter', function () {
-    if (this.lowerBoundFilter || this.upperBoundFilter) {
-      debounce(this, this._addRangeFilter, 1000);
-    }
+    if (this.lowerBoundFilter || this.upperBoundFilter) debounce(this, this._addRangeFilter, 1000);
   }),
 
   _addRangeFilter() {

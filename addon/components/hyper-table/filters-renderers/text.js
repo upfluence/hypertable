@@ -23,17 +23,13 @@ export default Component.extend(FiltersRendererMixin, {
   currentExistenceFilter: computed('column.filters.[]', '_searchQuery', function () {
     let _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
 
-    if (_existenceFilter) {
-      return _existenceFilter.value;
-    }
+    if (_existenceFilter) return _existenceFilter.value;
 
     return this._searchQuery ? 'with' : null;
   }),
 
   _addSearchFilter() {
-    if (!(this._searchQuery !== null)) {
-      return;
-    }
+    if (!(this._searchQuery !== null)) return;
 
     this.column.set(
       'filters',

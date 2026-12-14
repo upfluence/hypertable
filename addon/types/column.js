@@ -24,18 +24,16 @@ export default EmberObject.extend({
     if (isEmpty(this.filters)) {
       let f = EmberObject.create({ type, value });
       this.set('filters', [f]);
-    } else {
+    } else
       this.set(
         'filters',
         this.filters.map((f) => {
-          if (f.type === type) {
-            f.set('value', value);
-          }
+          if (f.type === type) f.set('value', value);
 
           return f;
         })
       );
-    }
+
     this.manager.hooks.onColumnsChange('columns:change');
   },
 

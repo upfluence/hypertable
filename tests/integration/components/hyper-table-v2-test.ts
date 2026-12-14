@@ -373,9 +373,8 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
 
         sinon.stub(rowsFetcher, 'fetch').callsFake(async () => {
           fetchCallCount++;
-          if (fetchCallCount === 1) {
-            return { rows: [], meta: { total: 0 } };
-          }
+          if (fetchCallCount === 1) return { rows: [], meta: { total: 0 } };
+
           if (defaultRows.length === 0) {
             const result = await new RowsFetcher().fetch(0, 50);
             defaultRows = result.rows;

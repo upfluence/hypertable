@@ -7,12 +7,12 @@ export default NumericFilterRenderer.extend({
   _addRangeFilter() {
     let filters = [];
 
-    if (!isBlank(this.lowerBoundFilter)) {
+    if (!isBlank(this.lowerBoundFilter))
       filters.push({ key: 'lower_bound', value: (this.lowerBoundFilter * 100).toString() });
-    }
-    if (!isBlank(this.upperBoundFilter)) {
+
+    if (!isBlank(this.upperBoundFilter))
       filters.push({ key: 'upper_bound', value: (this.upperBoundFilter * 100).toString() });
-    }
+
     this.column.set('filters', filters);
     this.manager.hooks.onColumnsChange('columns:change');
   },
@@ -23,12 +23,9 @@ export default NumericFilterRenderer.extend({
       let lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
       let upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
 
-      if (!isBlank(lowerBound)) {
-        this.setProperties({ lowerBoundFilter: lowerBound.value / 100 });
-      }
-      if (!isBlank(upperBound)) {
-        this.setProperties({ upperBoundFilter: upperBound.value / 100 });
-      }
+      if (!isBlank(lowerBound)) this.setProperties({ lowerBoundFilter: lowerBound.value / 100 });
+
+      if (!isBlank(upperBound)) this.setProperties({ upperBoundFilter: upperBound.value / 100 });
     }
   },
 

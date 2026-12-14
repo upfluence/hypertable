@@ -50,9 +50,8 @@ export default Component.extend({
   }),
 
   _doSearch: function () {
-    if (this.manager.hooks.onSearchQueryChange && this._searchQuery !== null) {
+    if (this.manager.hooks.onSearchQueryChange && this._searchQuery !== null)
       this.manager.hooks.onSearchQueryChange(this._searchQuery);
-    }
   },
 
   _loadingCollection: new Array(20),
@@ -123,13 +122,11 @@ export default Component.extend({
   },
 
   _selectedItemsChanged: observer('_selectedItems', function () {
-    if (!this.contextualActions) {
-      return;
-    }
+    if (!this.contextualActions) return;
 
     let ca = document.querySelector('.contextual-actions');
 
-    if (ca) {
+    if (ca)
       if (this._selectedItems.length > 0) {
         ca.classList.remove('contextual-actions--no-animation');
         ca.classList.add('contextual-actions--visible');
@@ -137,15 +134,12 @@ export default Component.extend({
         ca.classList.remove('contextual-actions--visible');
         ca.classList.add('contextual-actions--hidden');
       }
-    }
   }),
 
   _resizeInnerTable() {
     this.set('_innerTableHeight', window.innerHeight - this._innerTable.offsetTop - 10);
 
-    if (this.footer) {
-      this.set('_innerTableHeight', this._innerTableHeight - (20 + 80)); // Footer Height + Margin
-    }
+    if (this.footer) this.set('_innerTableHeight', this._innerTableHeight - (20 + 80)); // Footer Height + Margin
 
     this._innerTable.setAttribute('style', `height: ${this._innerTableHeight}px !important;`);
   },
@@ -156,11 +150,8 @@ export default Component.extend({
     fields.forEach((field) => {
       const cluster = map.get(field.clustering_key);
 
-      if (!cluster) {
-        map.set(field.clustering_key, [field]);
-      } else {
-        cluster.push(field);
-      }
+      if (!cluster) map.set(field.clustering_key, [field]);
+      else cluster.push(field);
     });
 
     return map;
@@ -180,18 +171,13 @@ export default Component.extend({
     scheduleOnce('afterRender', this, () => {
       const table = document.querySelector('.hypertable__table');
       this._scrollListener = function () {
-        if (table.scrollLeft === table.scrollWidth - table.clientWidth) {
-          this.manager.set('isScrollable', false);
-        } else if (!this.manager.isScrollable) {
-          this.manager.set('isScrollable', true);
-        }
+        if (table.scrollLeft === table.scrollWidth - table.clientWidth) this.manager.set('isScrollable', false);
+        else if (!this.manager.isScrollable) this.manager.set('isScrollable', true);
       }.bind(this);
       table.addEventListener('scroll', this._scrollListener);
       this.manager.refreshScrollableStatus();
       this.manager.set('meta', this.meta);
-      if (this._selectedCount > 0) {
-        this.manager.set('_selectAllChecked', true);
-      }
+      if (this._selectedCount > 0) this.manager.set('_selectAllChecked', true);
     });
   },
 
@@ -201,9 +187,7 @@ export default Component.extend({
     // eslint-disable-next-line ember/no-incorrect-calls-with-inline-anonymous-functions
     once(() => {
       this.set('_innerTable', document.querySelector('.hypertable__table'));
-      if (!this.disableAutoResize) {
-        this._resizeInnerTable();
-      }
+      if (!this.disableAutoResize) this._resizeInnerTable();
     });
   },
 
@@ -232,23 +216,18 @@ export default Component.extend({
         this.manager.columns.map((column) => column.key)
       ) === 0;
 
-    if (hasSameOrder) {
-      return;
-    }
+    if (hasSameOrder) return;
 
     this.manager.updateColumns(_cs);
 
-    if (this.manager.hooks.onColumnsChange) {
-      this.manager.hooks.onColumnsChange('columns:reorder');
-    }
+    if (this.manager.hooks.onColumnsChange) this.manager.hooks.onColumnsChange('columns:reorder');
   }),
 
   openAvailableFields: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.tetherOn) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn) this.manager.destroyTetherInstance();
+
     this.manager.toggleProperty('availableFieldsPanel');
     this.manager.set('availableTableViews', false);
 
@@ -271,9 +250,8 @@ export default Component.extend({
   openAvailableViews: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.tetherOn) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn) this.manager.destroyTetherInstance();
+
     this.manager.toggleProperty('availableTableViews');
     this.manager.set('availableFieldsPanel', false);
   }),
@@ -299,18 +277,15 @@ export default Component.extend({
   }),
 
   fieldVisibilityUpdated: action(function (field) {
-    if (this.manager.updatingTableView) {
-      return;
-    }
+    if (this.manager.updatingTableView) return;
 
     this.manager.toggleColumnVisibility(field).then((result) => {
-      if (this.manager.hooks.onColumnsChange) {
+      if (this.manager.hooks.onColumnsChange)
         this.manager.hooks.onColumnsChange('columns:change', { visibilityChanged: true });
-      }
 
-      if (result === 'addition') {
+      if (result === 'addition')
         this._innerTable.firstElementChild.scrollLeft = this._innerTable.firstElementChild.scrollWidth;
-      }
+
       this.manager.refreshScrollableStatus();
     });
   }),
@@ -320,9 +295,7 @@ export default Component.extend({
   }),
 
   dragStarted: action(function () {
-    if (this.manager.tetherOn) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn) this.manager.destroyTetherInstance();
   }),
 
   resetAllFilters: action(function () {
@@ -330,9 +303,7 @@ export default Component.extend({
     this.manager.resetSelection();
     this._collection.forEach((item) => set(item, 'selected', false));
 
-    if (this.manager.hooks.onColumnsChange) {
-      this.manager.hooks.onColumnsChange('columns:change');
-    }
+    if (this.manager.hooks.onColumnsChange) this.manager.hooks.onColumnsChange('columns:change');
   }),
 
   selectAllGlobal: action(function () {
@@ -349,33 +320,24 @@ export default Component.extend({
     this.manager.set('_selectAllChecked', value);
     if (this.manager._selectAllChecked) {
       this._collection.forEach((item) => set(item, 'selected', true));
-      if (this._selectedCount === this.manager.meta.total) {
-        this._allRowSelectedManager(true);
-      }
-    } else {
-      this.clearSelection();
-    }
+      if (this._selectedCount === this.manager.meta.total) this._allRowSelectedManager(true);
+    } else this.clearSelection();
   }),
 
   toggleItem: action(function (item, value) {
     item.set('selected', value);
 
-    if (this.manager._allRowsSelected) {
-      if (this.manager.excludedItems.includes(item)) {
+    if (this.manager._allRowsSelected)
+      if (this.manager.excludedItems.includes(item))
         this.manager.set(
           'excludedItems',
           this.manager.excludedItems.filter((_excludedItem) => _excludedItem !== item)
         );
-      } else {
-        this.manager.set('excludedItems', [...this.manager.excludedItems, item]);
-      }
-    }
+      else this.manager.set('excludedItems', [...this.manager.excludedItems, item]);
 
     this.manager.set('_selectAllChecked', this._selectedCount > 0);
 
-    if (this._selectedCount === this.manager.meta.total) {
-      this._setAllRowSelected(true);
-    }
+    if (this._selectedCount === this.manager.meta.total) this._setAllRowSelected(true);
   }),
 
   noop: action(function () {}),

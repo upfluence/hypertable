@@ -35,7 +35,7 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
         this.loadingHeaderComponent = false;
       });
 
-    if (args.column.definition.orderable || args.column.definition.filterable) {
+    if (args.column.definition.orderable || args.column.definition.filterable)
       args.handler.renderingResolver
         .lookupFilteringComponent(args.column.definition)
         .then((resolution) => {
@@ -44,7 +44,6 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
         .finally(() => {
           this.loadingFilteringComponent = false;
         });
-    }
 
     this.elementId = guidFor(args.column.definition.key);
   }
@@ -55,17 +54,12 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
 
     classes.push(this.sizeClass);
 
-    if (this.args.column.order) {
+    if (this.args.column.order)
       classes.push('hypertable__column--ordered', `hypertable__column--ordered-${this.args.column.order.direction}`);
-    }
 
-    if (this.args.column.filters.length > 0) {
-      classes.push('hypertable__column--filtered');
-    }
+    if (this.args.column.filters.length > 0) classes.push('hypertable__column--filtered');
 
-    if (this.stickyColumnClass) {
-      classes.push(this.stickyColumnClass);
-    }
+    if (this.stickyColumnClass) classes.push(this.stickyColumnClass);
 
     return classes.join(' ');
   }
@@ -73,9 +67,7 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
   get sizeClass(): string {
     let size = FieldSize.Medium;
 
-    if (Object.values(FieldSize).includes(this.args.column.definition.size)) {
-      size = this.args.column.definition.size;
-    }
+    if (Object.values(FieldSize).includes(this.args.column.definition.size)) size = this.args.column.definition.size;
 
     return `hypertable__column--size-${size}`;
   }
@@ -107,9 +99,7 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
     dropdown.style.maxHeight = `${availableHeight}px`;
     dropdown.style.overflowY = 'auto';
 
-    if (this.resizeHandler) {
-      return;
-    }
+    if (this.resizeHandler) return;
 
     this.resizeHandler = () => this.setDropdownHeight();
     window.addEventListener('resize', this.resizeHandler);
@@ -128,9 +118,7 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
   toggleFilteringComponent(e: MouseEvent): void {
     e?.stopPropagation?.();
 
-    if (this.args.handler.tetherOn !== this.args.column.definition.key) {
-      this.args.handler.destroyTetherInstance();
-    }
+    if (this.args.handler.tetherOn !== this.args.column.definition.key) this.args.handler.destroyTetherInstance();
 
     this.args.handler.triggerTetherContainer(this.args.column.definition.key, {
       element: `#${this.elementId} .available-filters`,
@@ -142,11 +130,8 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
 
   willDestroy() {
     super.willDestroy();
-    if (this.args.handler.tetherOn !== this.args.column.definition.key) {
-      this.args.handler.destroyTetherInstance();
-    }
-    if (this.resizeHandler) {
-      window.removeEventListener('resize', this.resizeHandler);
-    }
+    if (this.args.handler.tetherOn !== this.args.column.definition.key) this.args.handler.destroyTetherInstance();
+
+    if (this.resizeHandler) window.removeEventListener('resize', this.resizeHandler);
   }
 }

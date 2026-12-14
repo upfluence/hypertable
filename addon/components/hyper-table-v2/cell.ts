@@ -29,7 +29,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   constructor(owner: unknown, args: HyperTableV2CellArgs) {
     super(owner, args);
 
-    if (!args.loading) {
+    if (!args.loading)
       args.handler.renderingResolver
         .lookupCellComponent(args.column.definition)
         .then((resolution) => {
@@ -38,7 +38,6 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
         .finally(() => {
           this.loadingCellComponent = false;
         });
-    }
   }
 
   get loading(): boolean {
@@ -64,9 +63,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
       return '';
     }
 
-    if (this.extraEffectActivationDelayMs <= 0) {
-      return extraColumnEffectClass;
-    }
+    if (this.extraEffectActivationDelayMs <= 0) return extraColumnEffectClass;
 
     this.scheduleExtraEffectIfNeeded();
 
@@ -78,9 +75,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   }
 
   get initialLoadAnimationCellStyle(): ReturnType<typeof htmlSafe> | undefined {
-    if (!this.shouldApplyInitialLoadAnimationSequence) {
-      return undefined;
-    }
+    if (!this.shouldApplyInitialLoadAnimationSequence) return undefined;
 
     const extraColumnEffectDelayMs = this.args.initialLoadAnimation?.extraColumnEffect?.delayMs ?? 0;
     const staggeredDelayMs = this.rowAnimationDelayMs;
@@ -131,9 +126,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   clickedCell(event: MouseEvent) {
     event.stopPropagation();
 
-    if (!this.args.loading) {
-      this.args.onClick?.(this.args.row);
-    }
+    if (!this.args.loading) this.args.onClick?.(this.args.row);
   }
 
   @action
@@ -147,9 +140,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   }
 
   private scheduleExtraEffectIfNeeded(): void {
-    if (this.extraEffectReady || this.extraEffectTimeout) {
-      return;
-    }
+    if (this.extraEffectReady || this.extraEffectTimeout) return;
 
     const activationDelayMs = this.extraEffectActivationDelayMs;
 

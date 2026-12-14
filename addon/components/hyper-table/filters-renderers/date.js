@@ -21,14 +21,12 @@ export default class DateFiltersRenderer extends FiltersRenderer {
 
     let lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
     let upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
-    if (lowerBoundFilter && upperBoundFilter) {
+    if (lowerBoundFilter && upperBoundFilter)
       this._currentDateValue = [
         moment.unix(lowerBoundFilter.value).toDate(),
         moment.unix(upperBoundFilter.value).toDate()
       ];
-    } else {
-      this._currentDateValue = [];
-    }
+    else this._currentDateValue = [];
   }
 
   get orderingOptions() {
@@ -88,9 +86,7 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   selectFixedDate(value) {
     let [fromDate, toDate] = value;
 
-    if (!(fromDate && toDate)) {
-      return;
-    }
+    if (!(fromDate && toDate)) return;
 
     this._sendEndOfTheDayOnDate(toDate);
     this.args.column.set('filters', [

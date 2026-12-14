@@ -16,9 +16,7 @@ export default Component.extend({
   toggleAppliedFacet: action(function (facet) {
     set(facet, 'applied', !facet.applied);
 
-    if (this.onToggleAppliedFacet) {
-      this.onToggleAppliedFacet(facet);
-    }
+    if (this.onToggleAppliedFacet) this.onToggleAppliedFacet(facet);
 
     later(() => {
       this.column.applyFacets(
