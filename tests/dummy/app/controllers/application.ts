@@ -63,17 +63,15 @@ const buildColumnDefinition = (key: string, extra: { [key: string]: any }): Colu
   return Object.assign(defaultColumnDefinition, extra);
 };
 
-const buildColumn = (key: string, extra: { [key: string]: any }): Column => {
-  return {
-    definition: buildColumnDefinition(key, extra),
-    filters: [
-      {
-        key: 'value',
-        value: 'hello'
-      }
-    ]
-  };
-};
+const buildColumn = (key: string, extra: { [key: string]: any }): Column => ({
+  definition: buildColumnDefinition(key, extra),
+  filters: [
+    {
+      key: 'value',
+      value: 'hello'
+    }
+  ]
+});
 
 class Manager implements TableManager {
   fetchColumnDefinitions(): Promise<ColumnDefinitionResponse> {

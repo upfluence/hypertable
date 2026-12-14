@@ -689,9 +689,9 @@ module('Unit | core/handler', function (hooks) {
     });
 
     test('it does nothing if the maximum rows have been loaded already', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.rowsFetcher, 'fetch').callsFake((_: number, _1: number) => {
-        return Promise.resolve({ rows: [], meta: { total: 0 } });
-      });
+      sinon
+        .stub(this.rowsFetcher, 'fetch')
+        .callsFake((_: number, _1: number) => Promise.resolve({ rows: [], meta: { total: 0 } }));
 
       await this.handler.fetchRows();
 

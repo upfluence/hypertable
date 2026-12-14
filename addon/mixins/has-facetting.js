@@ -12,8 +12,6 @@ export default Mixin.create({
 
     let _keyword = this._facetSearchKeyword.toLowerCase();
 
-    return this.facets.filter((x) => {
-      return x.formattedIdentifier.toLowerCase().indexOf(_keyword) >= 0;
-    });
+    return this.facets.filter((x) => x.formattedIdentifier.toLowerCase().indexOf(_keyword) >= 0);
   })
 });

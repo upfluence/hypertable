@@ -23,9 +23,7 @@ export default Component.extend({
     later(() => {
       this.column.applyFacets(
         this.filteringKey,
-        this.facets.filter((f) => {
-          return f.applied && !isEmpty(f.identifier);
-        })
+        this.facets.filter((f) => f.applied && !isEmpty(f.identifier))
       );
     }, 500);
   })

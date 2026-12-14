@@ -163,9 +163,7 @@ export default EmberObject.extend({
       return;
     }
 
-    predefinedViews = predefinedViews.filter((view) => {
-      return !views.some((v) => get(v, 'name') === view.name);
-    });
+    predefinedViews = predefinedViews.filter((view) => !views.some((v) => get(v, 'name') === view.name));
     this.set('predefinedViews', predefinedViews);
   },
 

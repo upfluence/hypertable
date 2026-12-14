@@ -78,11 +78,11 @@ module('Integration | Component | hyper-table-v2/column', function (hooks) {
     });
 
     test('it looks up it for the filtering if the column is filterable or orderable', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+        Promise.resolve({
           columns: [buildColumn('foo', { size: FieldSize.Large, filterable: true })]
-        });
-      });
+        })
+      );
       await this.handler.fetchColumns();
       this.column = this.handler.columns[0];
 

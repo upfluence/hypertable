@@ -167,12 +167,12 @@ module('Integration | Component | hyper-table-v2/facets-loader', function (hooks
 
   module('empty state', function () {
     test('the default empty state is displayed if there is no named-block passed', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchFacets').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchFacets').callsFake(() =>
+        Promise.resolve({
           facets: [],
           filtering_key: 'foo'
-        });
-      });
+        })
+      );
 
       await render(
         hbs`<HyperTableV2::FilteringRenderers::Common::FacetsLoader @handler={{this.handler}} @column={{this.column}} @searchEnabled={{true}}/>`
@@ -187,12 +187,12 @@ module('Integration | Component | hyper-table-v2/facets-loader', function (hooks
     });
 
     test('the empty state named block is displayed if  passed', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchFacets').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchFacets').callsFake(() =>
+        Promise.resolve({
           facets: [],
           filtering_key: 'value'
-        });
-      });
+        })
+      );
 
       await render(
         hbs`

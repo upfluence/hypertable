@@ -16,9 +16,9 @@ export default Component.extend({
 
   click() {
     if (this.loading) return;
-    let editStatus = this.manager.get('editStatus').find((editStatus) => {
-      return editStatus.status === 'editing' || editStatus.status === 'error';
-    });
+    let editStatus = this.manager
+      .get('editStatus')
+      .find((editStatus) => editStatus.status === 'editing' || editStatus.status === 'error');
 
     let isAutosave = this.column && (this.column.autosave || this.column.field.autosave);
 

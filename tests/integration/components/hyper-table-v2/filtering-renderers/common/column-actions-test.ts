@@ -20,8 +20,8 @@ module('Integration | Component | hyper-table-v2/filtering-renderers/common/colu
     this.rowsFetcher = new RowsFetcher();
     this.handler = new TableHandler(this, this.tableManager, this.rowsFetcher);
 
-    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+      Promise.resolve({
         columns: [
           buildColumn('static', {
             type: 'text',
@@ -32,8 +32,8 @@ module('Integration | Component | hyper-table-v2/filtering-renderers/common/colu
           }),
           buildColumn('Name', { type: 'text', size: FieldSize.Large, filterable: true, orderable: true })
         ]
-      });
-    });
+      })
+    );
 
     await this.handler.fetchColumns();
     this.column = this.handler.columns[1];

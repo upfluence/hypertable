@@ -22,11 +22,7 @@ export function customFormatNumber(params) {
     return '-';
   }
 
-  const format = formats
-    .filter((format) => {
-      return format.value < number;
-    })
-    .pop();
+  const format = formats.filter((format) => format.value < number).pop();
 
   if (format) {
     return (

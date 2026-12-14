@@ -341,11 +341,11 @@ export default class TableHandler {
       .filter((f) => !isEmpty(f.key) && !isEmpty(f.value));
     set(column, 'filters', newFilters);
 
-    return this.tableManager.upsertColumns({ columns: this.columns }).then(({ columns }) => {
-      return this.reinitColumnsAndRows(columns).then(() => {
+    return this.tableManager.upsertColumns({ columns: this.columns }).then(({ columns }) =>
+      this.reinitColumnsAndRows(columns).then(() => {
         this.triggerEvent('apply-filters', column, filters);
-      });
-    });
+      })
+    );
   }
 
   /**

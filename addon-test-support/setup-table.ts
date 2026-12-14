@@ -12,13 +12,13 @@ export function setupTable(hooks: NestedHooks): void {
     this.tableHandler = new TableHandler(this, this.tableManager, this.tableRowsFetcher);
     this.tableRows = [];
 
-    sinon.stub(this.tableRowsFetcher, 'fetch').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableRowsFetcher, 'fetch').callsFake(() =>
+      Promise.resolve({
         rows: this.tableRows,
         meta: {
           total: this.tableRows.length
         }
-      });
-    });
+      })
+    );
   });
 }
