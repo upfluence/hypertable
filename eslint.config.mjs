@@ -4,8 +4,6 @@ import upfluence from '@upfluence/w-conf/eslint';
 
 export default defineConfig(...upfluence, {
   rules: {
-    // TODO(eslint-wave-2): re-enable, 1 report left (the autofix uses Array#findLast, below the iOS 15.0 floor)
-    'unicorn/prefer-array-find': 'off',
     // TODO(eslint-wave-2): re-enable, 1 report left (ember-cli-code-coverage required in index.js)
     'n/no-unpublished-require': 'off'
   }
