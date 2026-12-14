@@ -22,12 +22,11 @@ export function customFormatNumber(params) {
 
   const format = formats.find((format) => format.value < number);
 
-  if (format)
-    return (
-      (Math.round(number / format.value) < 10
-        ? (number / format.value).toFixed(1)
-        : Math.round(number / format.value)) + format.sym
-    );
+  if (format) {
+    const scaled = number / format.value;
+
+    return (Math.round(scaled) < 10 ? scaled.toFixed(1) : Math.round(scaled)) + format.sym;
+  }
 
   if (typeof number === 'number') return number >= 100 ? number.toFixed() : parseFloat(number.toFixed(2));
 

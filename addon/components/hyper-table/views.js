@@ -43,7 +43,7 @@ export default class ViewsComponent extends Component {
 
   @action
   addView() {
-    if (!(this.args.manager.hooks.onAddView && isPresent(this.newViewName))) return;
+    if (!this.args.manager.hooks.onAddView || !isPresent(this.newViewName)) return;
 
     this.args.manager.hooks.onAddView(this.newViewName);
     this.isHiddenAddViewModal = !this.isHiddenAddViewModal;
@@ -51,7 +51,7 @@ export default class ViewsComponent extends Component {
 
   @action
   updateView() {
-    if (!(this.args.manager.hooks.onUpdateView && this.selectedView)) return;
+    if (!this.args.manager.hooks.onUpdateView || !this.selectedView) return;
 
     this.args.manager.hooks.onUpdateView(this.selectedView);
     this.isHiddenUpdateViewModal = !this.isHiddenUpdateViewModal;
@@ -59,7 +59,7 @@ export default class ViewsComponent extends Component {
 
   @action
   deleteView() {
-    if (!(this.args.manager.hooks.onDeleteView && this.selectedView)) return;
+    if (!this.args.manager.hooks.onDeleteView || !this.selectedView) return;
 
     this.isDeleteViewLoading = true;
     this.args.manager.hooks

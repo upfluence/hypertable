@@ -227,7 +227,7 @@ export default class TableHandler {
       })
       .then(({ columns }) => {
         this.columns = columns;
-        if (!(columnToRemove.length > 0 && columnToRemove[0].filters.length > 0)) return;
+        if (columnToRemove.length === 0 || columnToRemove[0].filters.length === 0) return;
 
         this.reinitColumnsAndRows(columns);
         this.triggerEvent('remove-column');

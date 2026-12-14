@@ -29,7 +29,7 @@ export default Component.extend(FiltersRendererMixin, {
   }),
 
   _addSearchFilter() {
-    if (!(this._searchQuery !== null)) return;
+    if (this._searchQuery === null) return;
 
     this.column.set(
       'filters',

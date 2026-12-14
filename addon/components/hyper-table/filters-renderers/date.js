@@ -86,7 +86,7 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   selectFixedDate(value) {
     const [fromDate, toDate] = value;
 
-    if (!(fromDate && toDate)) return;
+    if (!fromDate || !toDate) return;
 
     this._sendEndOfTheDayOnDate(toDate);
     this.args.column.set('filters', [
