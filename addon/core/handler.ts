@@ -403,13 +403,18 @@ export default class TableHandler {
    * @param {boolean} toggled
    */
   toggleSelectAll(toggled: boolean): void {
-    if (toggled)
-      if (this.rowsMeta?.total === this.rows.length) this.selectAllGlobal();
-      else {
-        this.selection = this.rows;
-        this._selectionAnchor = undefined;
-      }
-    else this.clearSelection();
+    if (!toggled) {
+      this.clearSelection();
+      return;
+    }
+
+    if (this.rowsMeta?.total === this.rows.length) {
+      this.selectAllGlobal();
+      return;
+    }
+
+    this.selection = this.rows;
+    this._selectionAnchor = undefined;
   }
 
   /**
