@@ -41,9 +41,8 @@ export function customFormatNumber(params) {
     }
 
     return parseFloat(number.toFixed(2));
-  } else {
-    return number;
   }
+  return number;
 }
 
 export default helper(customFormatNumber);

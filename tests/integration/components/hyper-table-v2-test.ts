@@ -375,13 +375,12 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
           fetchCallCount++;
           if (fetchCallCount === 1) {
             return { rows: [], meta: { total: 0 } };
-          } else {
-            if (defaultRows.length === 0) {
-              const result = await new RowsFetcher().fetch(0, 50);
-              defaultRows = result.rows;
-            }
-            return { rows: defaultRows, meta: { total: defaultRows.length } };
           }
+          if (defaultRows.length === 0) {
+            const result = await new RowsFetcher().fetch(0, 50);
+            defaultRows = result.rows;
+          }
+          return { rows: defaultRows, meta: { total: defaultRows.length } };
         });
 
         this.options = {

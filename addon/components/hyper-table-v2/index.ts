@@ -137,9 +137,8 @@ export default class HyperTableV2 extends Component<HyperTableV2Args> {
 
     if (this.args.handler.selection === 'all') {
       return this.args.handler.rowsMeta.total - this.args.handler.exclusion.length;
-    } else {
-      return this.args.handler.selection.length;
     }
+    return this.args.handler.selection.length;
   }
 
   get columnsCountStyle(): ReturnType<typeof htmlSafe> {

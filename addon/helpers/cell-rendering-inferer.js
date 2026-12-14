@@ -9,9 +9,8 @@ export function cellRenderingInferer(params /*, hash*/) {
     return column.renderingComponent;
   } else if (AVAILABLE_RENDERERS.includes(column.type)) {
     return `hyper-table/cell-renderers/${column.type}`;
-  } else {
-    return `hyper-table/cell-renderers/text`;
   }
+  return `hyper-table/cell-renderers/text`;
 }
 
 export default helper(cellRenderingInferer);
