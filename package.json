@@ -72,7 +72,7 @@
     "@types/sinon": "^22.0.2",
     "@types/tether": "^1.4.6",
     "@upfluence/oss-components": "5.0.0",
-    "@upfluence/w-conf": "^0.4.0",
+    "@upfluence/w-conf": "git+https://github.com/upfluence/w-conf.git#pn/eslint-wave-2-adjustments",
     "broccoli-asset-rev": "^3.0.0",
     "ember-cli": "~6.12.0",
     "ember-cli-code-coverage": "^3.0.0",
