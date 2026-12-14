@@ -12,7 +12,7 @@ export default defineConfig(...upfluence, {
     'unicorn/prefer-array-find': 'off',
     // TODO(eslint-wave-2): re-enable, 1 report left (ember-cli-code-coverage required in index.js)
     'n/no-unpublished-require': 'off',
-    // TODO(eslint-wave-2): re-enable, 11 reports left (renames, reviewed on the review branch)
+    // TODO(eslint-wave-2): re-enable, 8 reports left (renames, reviewed on the review branch)
     'unicorn/name-replacements': 'off'
   }
 });

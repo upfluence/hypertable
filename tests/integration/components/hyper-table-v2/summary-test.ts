@@ -166,9 +166,9 @@ module('Integration | Component | hyper-table-v2/summary', function (hooks) {
   module('Error management', () => {
     test('it throws an error when @loading is not provided', async function (this: TestContext, assert) {
       assert.expect(1);
-      setupOnerror((err: Error) => {
+      setupOnerror((error: Error) => {
         assert.strictEqual(
-          err.message,
+          error.message,
           'Assertion Failed: [component][HyperTableV2::Summary] Boolean @loading argument is mandatory.'
         );
       });
@@ -178,9 +178,9 @@ module('Integration | Component | hyper-table-v2/summary', function (hooks) {
 
     test('it throws an error when @fields is not provided', async function (this: TestContext, assert) {
       assert.expect(1);
-      setupOnerror((err: Error) => {
+      setupOnerror((error: Error) => {
         assert.strictEqual(
-          err.message,
+          error.message,
           'Assertion Failed: [component][HyperTableV2::Summary] Array @fields argument is mandatory.'
         );
       });
