@@ -114,7 +114,7 @@ class RowsFetcher {
                 code: 'code',
                 test: 'test',
                 total: 123,
-                time: 1344549600 // should be 2012.08.10
+                time: 1_344_549_600 // should be 2012.08.10
               },
               {
                 influencerId: Math.random(),
@@ -124,7 +124,7 @@ class RowsFetcher {
                 foo: 'second',
                 bar: 'second bar',
                 total: 123.393,
-                time: 1643289899
+                time: 1_643_289_899
               },
               {
                 influencerId: Math.random(),
@@ -142,7 +142,7 @@ class RowsFetcher {
                 holderType: 'list',
                 foo: 'second',
                 bar: 'second bar',
-                total: 123000
+                total: 123_000
               },
               {
                 influencerId: Math.random(),

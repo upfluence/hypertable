@@ -13,7 +13,7 @@ export default class RowsFetcher {
           foo: 'ekip',
           bar: 'hello',
           total: 123,
-          date: 1643386394
+          date: 1_643_386_394
         },
         {
           influencerId: 43,
@@ -23,7 +23,7 @@ export default class RowsFetcher {
           holderType: 'list',
           foo: 'second',
           bar: 'second bar',
-          total: 123123,
+          total: 123_123,
           date: 0
         },
         {
@@ -52,7 +52,7 @@ export default class RowsFetcher {
       foo: 'ekip',
       bar: 'world',
       total: 123,
-      date: 1643386394
+      date: 1_643_386_394
     });
   }
 }
@@ -70,7 +70,7 @@ export class AllRowsFetcher {
           foo: 'ekip',
           bar: 'hello',
           total: 123,
-          date: 1643386394
+          date: 1_643_386_394
         },
         {
           influencerId: 43,
@@ -80,7 +80,7 @@ export class AllRowsFetcher {
           holderType: 'list',
           foo: 'second',
           bar: 'second bar',
-          total: 123123,
+          total: 123_123,
           date: 0
         }
       ],

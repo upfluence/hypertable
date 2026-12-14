@@ -1078,7 +1078,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             foo: 'ekip',
             bar: 'hello',
             total: 123,
-            date: 1643386394
+            date: 1_643_386_394
           },
           {
             influencerId: 43,
@@ -1088,7 +1088,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             holderType: 'list',
             foo: 'second',
             bar: 'second bar',
-            total: 123123,
+            total: 123_123,
             date: 0
           }
         ],
@@ -1106,7 +1106,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             foo: 'third',
             bar: 'third bar',
             total: 65,
-            date: 1643396394
+            date: 1_643_396_394
           },
           {
             influencerId: 44,
