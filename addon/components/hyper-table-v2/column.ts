@@ -88,9 +88,7 @@ export default class HyperTableV2Column extends Component<HyperTableV2ColumnArgs
   get stickyColumnClass(): string | undefined {
     const position = this.args.column.definition?.position;
 
-    if (!position?.sticky) return undefined;
-
-    return `hypertable__column--sticky-${position.side ?? 'left'}`;
+    return !position?.sticky ? undefined : `hypertable__column--sticky-${position.side ?? 'left'}`;
   }
 
   @action

@@ -106,9 +106,7 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   private get isInitialLoadAnimationTargetedColumn(): boolean {
     const columns = this.args.initialLoadAnimation?.extraColumnEffect?.columns ?? [];
 
-    if (columns.length === 0) return true;
-
-    return columns.includes(this.args.column.definition.key);
+    return columns.length === 0 ? true : columns.includes(this.args.column.definition.key);
   }
 
   private get shouldApplyInitialLoadAnimationSequence(): boolean {
@@ -120,11 +118,9 @@ export default class HyperTableV2Cell extends Component<HyperTableV2CellArgs> {
   }
 
   private get shouldApplyInitialLoadAnimationCustomEffect(): boolean {
-    if (!this.args.enableInitialLoadAnimationExtraEffect) {
-      return false;
-    }
-
-    return this.shouldApplyInitialLoadAnimationSequence && this.isInitialLoadAnimationTargetedColumn;
+    return !this.args.enableInitialLoadAnimationExtraEffect
+      ? false
+      : this.shouldApplyInitialLoadAnimationSequence && this.isInitialLoadAnimationTargetedColumn;
   }
 
   private get extraEffectActivationDelayMs(): number {

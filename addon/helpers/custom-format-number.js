@@ -29,18 +29,14 @@ export function customFormatNumber(params) {
     .pop();
 
   if (format) {
-    if (Math.round(number / format.value) < 10) {
-      return (number / format.value).toFixed(1) + format.sym;
-    }
-
-    return Math.round(number / format.value) + format.sym;
+    return (
+      (Math.round(number / format.value) < 10
+        ? (number / format.value).toFixed(1)
+        : Math.round(number / format.value)) + format.sym
+    );
   }
   if (typeof number === 'number') {
-    if (number >= 100) {
-      return number.toFixed();
-    }
-
-    return parseFloat(number.toFixed(2));
+    return number >= 100 ? number.toFixed() : parseFloat(number.toFixed(2));
   }
   return number;
 }

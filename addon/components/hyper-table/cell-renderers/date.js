@@ -21,11 +21,7 @@ export default Component.extend({
   _formattedDate: computed('value', '_dateFormat', function () {
     let _date;
 
-    if (typeOf(this.value) === 'date') {
-      _date = moment(this.value);
-    } else {
-      _date = moment.unix(this.value);
-    }
+    _date = typeOf(this.value) === 'date' ? moment(this.value) : moment.unix(this.value);
 
     return _date.format(this._dateFormat);
   })

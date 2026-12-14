@@ -560,9 +560,9 @@ export default class TableHandler {
     const fromIndex = this.rows.indexOf(from);
     const toIndex = this.rows.indexOf(to);
 
-    if (fromIndex === -1 || toIndex === -1) return [];
-
-    return this.rows.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
+    return fromIndex === -1 || toIndex === -1
+      ? []
+      : this.rows.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
   }
 
   private applyRangeToExclusion(range: Row[], excluded: boolean): void {

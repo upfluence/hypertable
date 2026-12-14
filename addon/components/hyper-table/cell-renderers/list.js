@@ -15,10 +15,7 @@ export default Component.extend(CellRendererMixin, {
   }),
 
   formattedList: computed('value.[]', 'firstItem.name', function () {
-    if (this.firstItem.name) {
-      return this.value.map((item) => item.name).join('<br>');
-    }
-    return this.value.slice().join('<br>');
+    return this.firstItem.name ? this.value.map((item) => item.name).join('<br>') : this.value.slice().join('<br>');
   }),
 
   goToUrl: action(function (url, locked, event) {
