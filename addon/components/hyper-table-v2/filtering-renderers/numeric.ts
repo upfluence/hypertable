@@ -45,7 +45,7 @@ export default class HyperTableV2FilteringRenderersNumeric extends Component<Hyp
   }
 
   get hasBoundFiltersDefined(): boolean {
-    return this.lowerBoundFilter || this.upperBoundFilter ? true : false;
+    return !!(this.lowerBoundFilter || this.upperBoundFilter);
   }
 
   @computed('args.column.filters.[]')
