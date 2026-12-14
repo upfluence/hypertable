@@ -87,7 +87,7 @@ export default EmberObject.extend({
         .map((column, index) => {
           if (typeOf(column) !== 'instance') column = Column.create(column);
 
-          let field = this.fields.find((field) => field.key === column.key);
+          const field = this.fields.find((field) => field.key === column.key);
 
           column.setProperties({
             manager: this,
@@ -115,14 +115,14 @@ export default EmberObject.extend({
 
   updateData(data) {
     if (data.length > 0) {
-      let undefinedSelectedData = data.filter((row) => get(row, 'selected') === undefined);
+      const undefinedSelectedData = data.filter((row) => get(row, 'selected') === undefined);
       undefinedSelectedData.forEach((undefinedSelectedRow) => {
-        let existingRow = this.data.find((row) => row.id === undefinedSelectedRow.id);
+        const existingRow = this.data.find((row) => row.id === undefinedSelectedRow.id);
         if (!existingRow) return;
         undefinedSelectedRow.selected = existingRow.selected;
       });
 
-      let newData = data.filter((row) => get(row, 'selected') === undefined);
+      const newData = data.filter((row) => get(row, 'selected') === undefined);
       newData.forEach((row) => set(row, 'selected', this._allRowsSelected));
     }
 
@@ -185,7 +185,7 @@ export default EmberObject.extend({
 
   toggleColumnVisibility(field, column) {
     return new Promise((resolve) => {
-      let _c = this.columns.find((column) => column.key === field.key);
+      const _c = this.columns.find((column) => column.key === field.key);
       let _action;
 
       if (_c) {
@@ -199,7 +199,7 @@ export default EmberObject.extend({
         this.formatField(field);
         field.set('visible', true);
 
-        let newColumn = Column.create({
+        const newColumn = Column.create({
           key: field.key,
           type: field.type,
           renderingComponent: field.renderingComponent,
@@ -236,7 +236,7 @@ export default EmberObject.extend({
 
       // eslint-disable-next-line ember/no-incorrect-calls-with-inline-anonymous-functions
       scheduleOnce('afterRender', this, () => {
-        let expandableList = document.querySelector(`.${elementClass}`);
+        const expandableList = document.querySelector(`.${elementClass}`);
 
         if (width) expandableList.style.width = `${width}px`;
 

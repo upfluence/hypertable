@@ -23,8 +23,8 @@ export default Mixin.create({
   toggleEditing: action(function (value, autosave = false) {
     if (value && typeof value !== 'string') value = value.toString();
 
-    let editStatus = this.manager.get('editStatus');
-    let elementEditStatus = editStatus.find((status) => status.id === this.element.id);
+    const editStatus = this.manager.get('editStatus');
+    const elementEditStatus = editStatus.find((status) => status.id === this.element.id);
 
     // check if autosave is set to true
     // will initialize the item's edit status

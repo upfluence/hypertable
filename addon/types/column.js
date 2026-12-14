@@ -22,7 +22,7 @@ export default EmberObject.extend({
 
   addFilters(type, value) {
     if (isEmpty(this.filters)) {
-      let f = EmberObject.create({ type, value });
+      const f = EmberObject.create({ type, value });
       this.set('filters', [f]);
     } else
       this.set(

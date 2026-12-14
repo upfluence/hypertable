@@ -15,12 +15,12 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   constructor(owner, args) {
     super(owner, args);
 
-    let filter = this.args.column.filters.find((f) => f.key === 'value');
+    const filter = this.args.column.filters.find((f) => f.key === 'value');
     this._currentMovingDateOption = filter ? filter.value : null;
     this.filterOption = this._currentMovingDateOption ? 'moving' : 'fixed';
 
-    let lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
-    let upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
+    const lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
+    const upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
     if (lowerBoundFilter && upperBoundFilter)
       this._currentDateValue = [
         moment.unix(lowerBoundFilter.value).toDate(),
@@ -84,7 +84,7 @@ export default class DateFiltersRenderer extends FiltersRenderer {
 
   @action
   selectFixedDate(value) {
-    let [fromDate, toDate] = value;
+    const [fromDate, toDate] = value;
 
     if (!(fromDate && toDate)) return;
 

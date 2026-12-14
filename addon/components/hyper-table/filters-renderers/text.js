@@ -21,7 +21,7 @@ export default Component.extend(FiltersRendererMixin, {
   },
 
   currentExistenceFilter: computed('column.filters.[]', '_searchQuery', function () {
-    let _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
+    const _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
 
     if (_existenceFilter) return _existenceFilter.value;
 

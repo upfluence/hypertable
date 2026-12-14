@@ -5,7 +5,7 @@ const { injectAssetMap } = require('@upfluence/oss-components/build/classic-asse
 const { ossLessPaths } = require('@upfluence/oss-components/build/less-paths.cjs');
 
 module.exports = function (defaults) {
-  let app = new EmberAddon(defaults, {
+  const app = new EmberAddon(defaults, {
     lessOptions: {
       paths: [...ossLessPaths(), 'node_modules']
     },

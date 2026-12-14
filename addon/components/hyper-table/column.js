@@ -91,7 +91,7 @@ export default Component.extend({
     event.stopPropagation();
 
     if (this.manager.options.features.ordering && this.column.orderable) {
-      let nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
+      const nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
 
       this.manager.updateOrdering(this.column, `${this.column.orderKey}:${nextDirection}`);
     }

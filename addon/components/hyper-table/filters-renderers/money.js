@@ -5,7 +5,7 @@ import NumericFilterRenderer from '@upfluence/hypertable/components/hyper-table/
 
 export default NumericFilterRenderer.extend({
   _addRangeFilter() {
-    let filters = [];
+    const filters = [];
 
     if (!isBlank(this.lowerBoundFilter))
       filters.push({ key: 'lower_bound', value: (this.lowerBoundFilter * 100).toString() });
@@ -20,8 +20,8 @@ export default NumericFilterRenderer.extend({
   didReceiveAttrs() {
     this._super();
     if (this.column) {
-      let lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
-      let upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+      const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
+      const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
 
       if (!isBlank(lowerBound)) this.setProperties({ lowerBoundFilter: lowerBound.value / 100 });
 

@@ -38,7 +38,7 @@ export default Component.extend({
     get: function () {
       if (isEmpty(this._columns)) return;
 
-      let searchTerm = this._firstColumn.filters.find((filter) => filter.key === 'value');
+      const searchTerm = this._firstColumn.filters.find((filter) => filter.key === 'value');
 
       return searchTerm ? searchTerm.value : null;
     },
@@ -91,9 +91,9 @@ export default Component.extend({
   }),
 
   _orderedFilteredClusters: computed('manager.fields', '_availableFieldsKeyword', '_activeFieldCategory', function () {
-    let _keyword = this._availableFieldsKeyword.toLowerCase();
+    const _keyword = this._availableFieldsKeyword.toLowerCase();
 
-    let fields = this.manager.fields.filter((x) => {
+    const fields = this.manager.fields.filter((x) => {
       const hasKeyword =
         !this._availableFieldsKeyword ||
         (x.name || '').toLowerCase().indexOf(_keyword) >= 0 ||
@@ -124,7 +124,7 @@ export default Component.extend({
   _selectedItemsChanged: observer('_selectedItems', function () {
     if (!this.contextualActions) return;
 
-    let ca = document.querySelector('.contextual-actions');
+    const ca = document.querySelector('.contextual-actions');
 
     if (ca)
       if (this._selectedItems.length > 0) {
@@ -209,8 +209,8 @@ export default Component.extend({
   }),
 
   reorderColumns: action(function (itemModels) {
-    let _cs = [this._columns[0]].concat(itemModels);
-    let hasSameOrder =
+    const _cs = [this._columns[0]].concat(itemModels);
+    const hasSameOrder =
       compare(
         _cs.map((column) => column.key),
         this.manager.columns.map((column) => column.key)
