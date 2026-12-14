@@ -236,7 +236,7 @@ export default EmberObject.extend({
 
       // eslint-disable-next-line ember/no-incorrect-calls-with-inline-anonymous-functions
       scheduleOnce('afterRender', this, () => {
-        var expandableList = document.querySelector(`.${elementClass}`);
+        let expandableList = document.querySelector(`.${elementClass}`);
 
         if (width) expandableList.style.width = `${width}px`;
 
