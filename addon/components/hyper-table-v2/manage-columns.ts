@@ -175,11 +175,11 @@ export default class HyperTableV2ManageColumns extends Component<HyperTableV2Man
 
   private isVisible = (definition: ColumnDefinition): boolean => {
     return this._visibleKeys.has(definition.key);
-  }
+  };
 
   private isLoading = (definition: ColumnDefinition): boolean => {
     return this.loadingKeys.has(definition.key);
-  }
+  };
 
   private resetRenderedRows(): void {
     this.renderLimit = PAGE_SIZE;
