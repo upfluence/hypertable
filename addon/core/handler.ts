@@ -562,7 +562,7 @@ export default class TableHandler {
   private showTetherInstance(): void {
     if (!this.tetherInstance) return;
 
-    (<any>this.tetherInstance).element.classList.add('js--visible');
+    (this.tetherInstance as any).element.classList.add('js--visible');
   }
 
   private reinitColumnsAndRows(columns: Column[]): Promise<void> {
