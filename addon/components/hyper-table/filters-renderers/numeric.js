@@ -53,15 +53,15 @@ export default Component.extend(FiltersRendererMixin, {
 
   didReceiveAttrs() {
     this._super();
-    if (this.column) {
-      const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
-      const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+    if (!this.column) return;
 
-      this.setProperties({
-        lowerBoundFilter: lowerBound?.value,
-        upperBoundFilter: upperBound?.value
-      });
-    }
+    const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
+    const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+
+    this.setProperties({
+      lowerBoundFilter: lowerBound?.value,
+      upperBoundFilter: upperBound?.value
+    });
   },
 
   orderingOptionChanged: action(function (value) {

@@ -90,10 +90,10 @@ export default Component.extend({
   orderColumn: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.options.features.ordering && this.column.orderable) {
-      const nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
+    if (!this.manager.options.features.ordering || !this.column.orderable) return;
 
-      this.manager.updateOrdering(this.column, `${this.column.orderKey}:${nextDirection}`);
-    }
+    const nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
+
+    this.manager.updateOrdering(this.column, `${this.column.orderKey}:${nextDirection}`);
   })
 });

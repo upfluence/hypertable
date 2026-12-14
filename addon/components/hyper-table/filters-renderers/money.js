@@ -19,14 +19,14 @@ export default NumericFilterRenderer.extend({
 
   didReceiveAttrs() {
     this._super();
-    if (this.column) {
-      const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
-      const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+    if (!this.column) return;
 
-      if (!isBlank(lowerBound)) this.setProperties({ lowerBoundFilter: lowerBound.value / 100 });
+    const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
+    const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
 
-      if (!isBlank(upperBound)) this.setProperties({ upperBoundFilter: upperBound.value / 100 });
-    }
+    if (!isBlank(lowerBound)) this.setProperties({ lowerBoundFilter: lowerBound.value / 100 });
+
+    if (!isBlank(upperBound)) this.setProperties({ upperBoundFilter: upperBound.value / 100 });
   },
 
   orderingOptionChanged: action(function (value) {
