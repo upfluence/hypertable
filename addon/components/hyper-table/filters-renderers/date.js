@@ -88,15 +88,17 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   selectFixedDate(value) {
     let [fromDate, toDate] = value;
 
-    if (fromDate && toDate) {
-      this._sendEndOfTheDayOnDate(toDate);
-      this.args.column.set('filters', [
-        { key: 'lower_bound', value: (+fromDate / 1000).toString() },
-        { key: 'upper_bound', value: (+toDate / 1000).toString() }
-      ]);
-
-      this.args.manager.hooks.onColumnsChange('columns:change');
+    if (!(fromDate && toDate)) {
+      return;
     }
+
+    this._sendEndOfTheDayOnDate(toDate);
+    this.args.column.set('filters', [
+      { key: 'lower_bound', value: (+fromDate / 1000).toString() },
+      { key: 'upper_bound', value: (+toDate / 1000).toString() }
+    ]);
+
+    this.args.manager.hooks.onColumnsChange('columns:change');
   }
 
   @action

@@ -31,13 +31,15 @@ export default Component.extend(FiltersRendererMixin, {
   }),
 
   _addSearchFilter() {
-    if (this._searchQuery !== null) {
-      this.column.set(
-        'filters',
-        isEmpty(this._searchQuery) ? [] : [{ key: this.searchKey || 'value', value: this._searchQuery }]
-      );
-      this.manager.hooks.onColumnsChange('columns:change');
+    if (!(this._searchQuery !== null)) {
+      return;
     }
+
+    this.column.set(
+      'filters',
+      isEmpty(this._searchQuery) ? [] : [{ key: this.searchKey || 'value', value: this._searchQuery }]
+    );
+    this.manager.hooks.onColumnsChange('columns:change');
   },
 
   _searchQueryObserver: observer('_searchQuery', function () {

@@ -123,17 +123,19 @@ export default Component.extend({
   },
 
   _selectedItemsChanged: observer('_selectedItems', function () {
-    if (this.contextualActions) {
-      let ca = document.querySelector('.contextual-actions');
+    if (!this.contextualActions) {
+      return;
+    }
 
-      if (ca) {
-        if (this._selectedItems.length > 0) {
-          ca.classList.remove('contextual-actions--no-animation');
-          ca.classList.add('contextual-actions--visible');
-        } else {
-          ca.classList.remove('contextual-actions--visible');
-          ca.classList.add('contextual-actions--hidden');
-        }
+    let ca = document.querySelector('.contextual-actions');
+
+    if (ca) {
+      if (this._selectedItems.length > 0) {
+        ca.classList.remove('contextual-actions--no-animation');
+        ca.classList.add('contextual-actions--visible');
+      } else {
+        ca.classList.remove('contextual-actions--visible');
+        ca.classList.add('contextual-actions--hidden');
       }
     }
   }),
@@ -230,12 +232,14 @@ export default Component.extend({
         this.manager.columns.map((column) => column.key)
       ) === 0;
 
-    if (!hasSameOrder) {
-      this.manager.updateColumns(_cs);
+    if (hasSameOrder) {
+      return;
+    }
 
-      if (this.manager.hooks.onColumnsChange) {
-        this.manager.hooks.onColumnsChange('columns:reorder');
-      }
+    this.manager.updateColumns(_cs);
+
+    if (this.manager.hooks.onColumnsChange) {
+      this.manager.hooks.onColumnsChange('columns:reorder');
     }
   }),
 

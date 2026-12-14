@@ -30,54 +30,64 @@ export default class ViewsComponent extends Component {
 
   @action
   addPredefinedView(view) {
-    if (this.args.manager.hooks.onAddView) {
-      this.args.manager.hooks.onAddView(view.name, view.table);
-      set(
-        this.args.manager,
-        'predefinedViews',
-        this.args.manager.predefinedViews.filter((predefinedView) => predefinedView !== view)
-      );
-      this.selectView(view);
+    if (!this.args.manager.hooks.onAddView) {
+      return;
     }
+
+    this.args.manager.hooks.onAddView(view.name, view.table);
+    set(
+      this.args.manager,
+      'predefinedViews',
+      this.args.manager.predefinedViews.filter((predefinedView) => predefinedView !== view)
+    );
+    this.selectView(view);
   }
 
   @action
   addView() {
-    if (this.args.manager.hooks.onAddView && isPresent(this.newViewName)) {
-      this.args.manager.hooks.onAddView(this.newViewName);
-      this.isHiddenAddViewModal = !this.isHiddenAddViewModal;
+    if (!(this.args.manager.hooks.onAddView && isPresent(this.newViewName))) {
+      return;
     }
+
+    this.args.manager.hooks.onAddView(this.newViewName);
+    this.isHiddenAddViewModal = !this.isHiddenAddViewModal;
   }
 
   @action
   updateView() {
-    if (this.args.manager.hooks.onUpdateView && this.selectedView) {
-      this.args.manager.hooks.onUpdateView(this.selectedView);
-      this.isHiddenUpdateViewModal = !this.isHiddenUpdateViewModal;
+    if (!(this.args.manager.hooks.onUpdateView && this.selectedView)) {
+      return;
     }
+
+    this.args.manager.hooks.onUpdateView(this.selectedView);
+    this.isHiddenUpdateViewModal = !this.isHiddenUpdateViewModal;
   }
 
   @action
   deleteView() {
-    if (this.args.manager.hooks.onDeleteView && this.selectedView) {
-      this.isDeleteViewLoading = true;
-      this.args.manager.hooks
-        .onDeleteView(this.selectedView)
-        .then(() => {
-          this.isHiddenDeleteViewModal = !this.isHiddenDeleteViewModal;
-        })
-        .finally(() => {
-          this.isDeleteViewLoading = true;
-        });
+    if (!(this.args.manager.hooks.onDeleteView && this.selectedView)) {
+      return;
     }
+
+    this.isDeleteViewLoading = true;
+    this.args.manager.hooks
+      .onDeleteView(this.selectedView)
+      .then(() => {
+        this.isHiddenDeleteViewModal = !this.isHiddenDeleteViewModal;
+      })
+      .finally(() => {
+        this.isDeleteViewLoading = true;
+      });
   }
 
   @action
   selectView(view) {
-    if (this.args.manager.hooks.onSelectView) {
-      this.selectedView = view;
-      this.args.manager.hooks.onSelectView(view);
+    if (!this.args.manager.hooks.onSelectView) {
+      return;
     }
+
+    this.selectedView = view;
+    this.args.manager.hooks.onSelectView(view);
   }
 
   @action

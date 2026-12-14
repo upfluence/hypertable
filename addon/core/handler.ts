@@ -232,10 +232,12 @@ export default class TableHandler {
       })
       .then(({ columns }) => {
         this.columns = columns;
-        if (columnToRemove.length > 0 && columnToRemove[0].filters.length > 0) {
-          this.reinitColumnsAndRows(columns);
-          this.triggerEvent('remove-column');
+        if (!(columnToRemove.length > 0 && columnToRemove[0].filters.length > 0)) {
+          return;
         }
+
+        this.reinitColumnsAndRows(columns);
+        this.triggerEvent('remove-column');
       });
   }
 
@@ -535,13 +537,15 @@ export default class TableHandler {
    * Destroy the current Tether instance if any.
    */
   destroyTetherInstance(): void {
-    if (this.tetherInstance) {
-      //@ts-expect-error - element does not exist on Tether
-      this.tetherInstance.element.remove();
-      this.tetherInstance.destroy();
-      this.tetherInstance = undefined;
-      this.tetherOn = '';
+    if (!this.tetherInstance) {
+      return;
     }
+
+    //@ts-expect-error - element does not exist on Tether
+    this.tetherInstance.element.remove();
+    this.tetherInstance.destroy();
+    this.tetherInstance = undefined;
+    this.tetherOn = '';
   }
 
   teardown(): void {
@@ -605,10 +609,12 @@ export default class TableHandler {
     columns.forEach((column) => {
       const existingColumn = this.columns.find((c) => c.definition.key === column.definition.key);
 
-      if (!existingColumn) {
-        this.columns.splice(columns.indexOf(column), 0, column);
-        shouldRedraw = true;
+      if (existingColumn) {
+        return;
       }
+
+      this.columns.splice(columns.indexOf(column), 0, column);
+      shouldRedraw = true;
     });
     if (shouldRedraw) {
       this.columns = [...this.columns];

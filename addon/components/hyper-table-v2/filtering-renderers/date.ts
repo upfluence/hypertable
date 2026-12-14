@@ -106,14 +106,16 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   selectFixedDate(value: any): void {
     const [fromDate, toDate] = value;
 
-    if (fromDate && toDate) {
-      this.sendEndOfTheDayOnDate(toDate);
-      this.args.handler.applyFilters(this.args.column, [
-        { key: this.movingOptionKey, value: '' },
-        { key: 'lower_bound', value: (+fromDate / 1000).toString() },
-        { key: 'upper_bound', value: (+toDate / 1000).toString() }
-      ]);
+    if (!(fromDate && toDate)) {
+      return;
     }
+
+    this.sendEndOfTheDayOnDate(toDate);
+    this.args.handler.applyFilters(this.args.column, [
+      { key: this.movingOptionKey, value: '' },
+      { key: 'lower_bound', value: (+fromDate / 1000).toString() },
+      { key: 'upper_bound', value: (+toDate / 1000).toString() }
+    ]);
   }
 
   @action
