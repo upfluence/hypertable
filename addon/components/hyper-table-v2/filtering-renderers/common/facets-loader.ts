@@ -102,10 +102,8 @@ export default class HyperTableV2FacetsLoader extends Component<FacetsLoaderArgs
     const existingFilter = this.args.column.filters.find((filter) => filter.key === this.filteringKey);
 
     if (existingFilter) {
-      let facetFilter;
       const applied = existingFilter.value.split(',');
-
-      facetFilter =
+      const facetFilter =
         applied.length > 1
           ? { key: this.filteringKey, value: applied.filter((v) => v !== facet.identifier).join(',') }
           : { key: this.filteringKey, value: '' };
