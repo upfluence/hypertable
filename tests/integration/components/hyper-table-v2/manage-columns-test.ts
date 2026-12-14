@@ -30,7 +30,7 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
   setupIntl(hooks);
 
   function builderHelper(
-    columnOptions: Array<{ key: string; extra: { [key: string]: any } }>,
+    columnOptions: { key: string; extra: { [key: string]: any } }[],
     buildMethod: (key: string, extra: { [key: string]: string }) => ColumnDefinition | Column
   ): (ColumnDefinition | Column)[] {
     return columnOptions.map((column) => buildMethod(column.key, column.extra));
