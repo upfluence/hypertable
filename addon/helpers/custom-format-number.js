@@ -2,16 +2,16 @@ import { helper } from '@ember/component/helper';
 
 const formats = [
   {
-    value: 1e9,
-    sym: 'B'
+    value: 1e3,
+    sym: 'k'
   },
   {
     value: 1e6,
     sym: 'M'
   },
   {
-    value: 1e3,
-    sym: 'k'
+    value: 1e9,
+    sym: 'B'
   }
 ];
 
@@ -20,7 +20,7 @@ export function customFormatNumber(params) {
 
   if (number === null || number === undefined || isNaN(number)) return '-';
 
-  const format = formats.find((format) => format.value < number);
+  const format = formats.findLast((format) => format.value < number);
 
   if (format) {
     const scaled = number / format.value;
