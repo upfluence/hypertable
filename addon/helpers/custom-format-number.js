@@ -18,32 +18,19 @@ const formats = [
 export function customFormatNumber(params) {
   const number = params[0];
 
-  if (number === null || number === undefined || isNaN(number)) {
-    return '-';
-  }
+  if (number === null || number === undefined || isNaN(number)) return '-';
 
-  const format = formats
-    .filter((format) => {
-      return format.value < number;
-    })
-    .pop();
+  const format = formats.findLast((format) => format.value < number);
 
   if (format) {
-    if (Math.round(number / format.value) < 10) {
-      return (number / format.value).toFixed(1) + format.sym;
-    }
+    const scaled = number / format.value;
 
-    return Math.round(number / format.value) + format.sym;
+    return (Math.round(scaled) < 10 ? scaled.toFixed(1) : Math.round(scaled)) + format.sym;
   }
-  if (typeof number === 'number') {
-    if (number >= 100) {
-      return number.toFixed();
-    }
 
-    return parseFloat(number.toFixed(2));
-  } else {
-    return number;
-  }
+  if (typeof number === 'number') return number >= 100 ? number.toFixed() : parseFloat(number.toFixed(2));
+
+  return number;
 }
 
 export default helper(customFormatNumber);

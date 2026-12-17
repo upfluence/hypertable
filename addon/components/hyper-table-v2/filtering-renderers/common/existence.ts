@@ -33,9 +33,7 @@ export default class HyperTableV2FilteringRenderersExistence extends Component<H
     super(owner, args);
 
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this.currentSelection = undefined;
-      }
+      if (columns.includes(args.column)) this.currentSelection = undefined;
     });
   }
 
@@ -50,12 +48,9 @@ export default class HyperTableV2FilteringRenderersExistence extends Component<H
   get currentExistenceFilter(): string | null {
     const existenceFilter = this.args.column.filters.find((filter) => filter.key === this.filteringKey);
 
-    if (this.currentSelection) {
-      return this.currentSelection;
-    }
-    if (existenceFilter) {
-      return existenceFilter.value;
-    }
+    if (this.currentSelection) return this.currentSelection;
+
+    if (existenceFilter) return existenceFilter.value;
 
     return this.currentSelection ?? (this.args.activateWithValue ? 'with' : null);
   }

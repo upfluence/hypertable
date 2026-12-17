@@ -21,14 +21,14 @@ module('Integration | Component | hyper-table-v2/filtering-renderers/date', func
     this.handler = new TableHandler(this, this.tableManager, this.rowsFetcher);
     this.handlerSpy = sinon.spy(this.handler);
 
-    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+      Promise.resolve({
         columns: [
           buildColumn('static', { type: 'text', size: FieldSize.Large, filterable: true, orderable: true }),
           buildColumn('date', { type: 'timestamp', size: FieldSize.Large, filterable: true, orderable: true })
         ]
-      });
-    });
+      })
+    );
 
     await this.handler.fetchColumns();
 
@@ -113,9 +113,7 @@ module('Integration | Component | hyper-table-v2/filtering-renderers/date', func
     test('when the filter is set to Moving, when clicking on a filter option, applyFilter is triggered with the proper timezone in the filter extras', async function (this: TestContext, assert: Assert) {
       const intlTimezoneStub = sinon.stub(Intl, 'DateTimeFormat').returns({
         // @ts-expect-error - incorrect type
-        resolvedOptions: () => {
-          return { timeZone: 'Africa/Atlantis' };
-        }
+        resolvedOptions: () => ({ timeZone: 'Africa/Atlantis' })
       });
       await render(hbs`<HyperTableV2::FilteringRenderers::Date @handler={{this.handler}} @column={{this.column}} />`);
 

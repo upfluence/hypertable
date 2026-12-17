@@ -16,11 +16,8 @@ export function onlyNumeric(event: KeyboardEvent): void {
 }
 
 function _ensureValueFormat(event: KeyboardEvent, regexp: RegExp): void {
-  if (['c', 'v', 'a'].includes(event.key) && (event.metaKey || event.ctrlKey)) {
-    return;
-  }
+  if (['c', 'v', 'a'].includes(event.key) && (event.metaKey || event.ctrlKey)) return;
 
-  if (![regexp.test(event.key)].every((c) => c) && !AUTHORIZED_INPUTS.find((key: string) => key === event.key)) {
+  if (![regexp.test(event.key)].every((c) => c) && !AUTHORIZED_INPUTS.find((key: string) => key === event.key))
     event.preventDefault();
-  }
 }

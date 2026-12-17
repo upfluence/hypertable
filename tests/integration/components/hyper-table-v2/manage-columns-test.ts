@@ -30,7 +30,7 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
   setupIntl(hooks);
 
   function builderHelper(
-    columnOptions: Array<{ key: string; extra: { [key: string]: any } }>,
+    columnOptions: { key: string; extra: { [key: string]: any } }[],
     buildMethod: (key: string, extra: { [key: string]: string }) => ColumnDefinition | Column
   ): (ColumnDefinition | Column)[] {
     return columnOptions.map((column) => buildMethod(column.key, column.extra));
@@ -41,17 +41,17 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
     this.rowsFetcher = new RowsFetcher();
     this.handler = new TableHandler(this, this.tableManager, this.rowsFetcher);
 
-    sinon.stub(this.tableManager, 'fetchColumnDefinitions').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumnDefinitions').callsFake(() =>
+      Promise.resolve({
         column_definitions: builderHelper(COLUMN_DEFINITIONS, buildColumnDefinition)
-      });
-    });
+      })
+    );
 
-    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+      Promise.resolve({
         columns: builderHelper(COLUMNS, buildColumn)
-      });
-    });
+      })
+    );
 
     await this.handler.fetchColumnDefinitions();
     await this.handler.fetchColumns();
@@ -299,9 +299,7 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
         });
       });
 
-      const fetchRowsMock = sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => {
-        return Promise.resolve({ rows: [] });
-      });
+      const fetchRowsMock = sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => Promise.resolve({ rows: [] }));
       this.didInsertColumn = sinon.stub();
 
       await render(
@@ -390,11 +388,11 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
     }
 
     test('it keeps the other fields rendered', async function (this: TestContext, assert) {
-      sinon.stub(this.tableManager, 'upsertColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'upsertColumns').callsFake(() =>
+        Promise.resolve({
           columns: builderHelper([...COLUMNS, COLUMN_DEFINITIONS[4]], buildColumn) as Column[]
-        });
-      });
+        })
+      );
 
       await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
       await click('[data-control-name="manage-fields-button"]');
@@ -409,11 +407,12 @@ module('Integration | Component | hyper-table-v2/manage-columns', function (hook
 
     test('it shows a spinner and ignores clicks while the column is being added', async function (this: TestContext, assert) {
       let resolveUpsert: (value: { columns: Column[] }) => void = () => {};
-      const upsertColumnsMock = sinon.stub(this.tableManager, 'upsertColumns').callsFake(() => {
-        return new Promise((resolve) => {
-          resolveUpsert = resolve;
-        });
-      });
+      const upsertColumnsMock = sinon.stub(this.tableManager, 'upsertColumns').callsFake(
+        () =>
+          new Promise((resolve) => {
+            resolveUpsert = resolve;
+          })
+      );
 
       await render(hbs`<HyperTableV2::ManageColumns @handler={{this.handler}} />`);
       await click('[data-control-name="manage-fields-button"]');

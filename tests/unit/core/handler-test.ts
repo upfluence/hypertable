@@ -689,9 +689,9 @@ module('Unit | core/handler', function (hooks) {
     });
 
     test('it does nothing if the maximum rows have been loaded already', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.rowsFetcher, 'fetch').callsFake((_: number, _1: number) => {
-        return Promise.resolve({ rows: [], meta: { total: 0 } });
-      });
+      sinon
+        .stub(this.rowsFetcher, 'fetch')
+        .callsFake((_: number, _1: number) => Promise.resolve({ rows: [], meta: { total: 0 } }));
 
       await this.handler.fetchRows();
 
@@ -853,7 +853,7 @@ module('Unit | core/handler', function (hooks) {
       foo: 'ekip',
       bar: 'hello',
       total: 123,
-      date: 1643386394
+      date: 1_643_386_394
     };
     handler.selection = [row];
     handler.exclusion = [row];
@@ -874,7 +874,7 @@ module('Unit | core/handler', function (hooks) {
             foo: 'ekip',
             bar: 'hello',
             total: 123,
-            date: 1643386394
+            date: 1_643_386_394
           },
           {
             influencerId: 43,
@@ -884,7 +884,7 @@ module('Unit | core/handler', function (hooks) {
             holderType: 'list',
             foo: 'second',
             bar: 'second bar',
-            total: 123123,
+            total: 123_123,
             date: 0
           }
         ],
@@ -902,7 +902,7 @@ module('Unit | core/handler', function (hooks) {
             foo: 'second duplication',
             bar: 'duplicate row',
             total: 123,
-            date: 1643386394
+            date: 1_643_386_394
           },
           {
             influencerId: 44,
@@ -912,7 +912,7 @@ module('Unit | core/handler', function (hooks) {
             holderType: 'list',
             foo: 'third',
             bar: 'third bar',
-            total: 123123,
+            total: 123_123,
             date: 0
           }
         ],

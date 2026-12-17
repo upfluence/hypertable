@@ -15,20 +15,18 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   constructor(owner, args) {
     super(owner, args);
 
-    let filter = this.args.column.filters.find((f) => f.key === 'value');
+    const filter = this.args.column.filters.find((f) => f.key === 'value');
     this._currentMovingDateOption = filter ? filter.value : null;
     this.filterOption = this._currentMovingDateOption ? 'moving' : 'fixed';
 
-    let lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
-    let upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
-    if (lowerBoundFilter && upperBoundFilter) {
+    const lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
+    const upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
+    if (lowerBoundFilter && upperBoundFilter)
       this._currentDateValue = [
         moment.unix(lowerBoundFilter.value).toDate(),
         moment.unix(upperBoundFilter.value).toDate()
       ];
-    } else {
-      this._currentDateValue = [];
-    }
+    else this._currentDateValue = [];
   }
 
   get orderingOptions() {
@@ -52,8 +50,8 @@ export default class DateFiltersRenderer extends FiltersRenderer {
     'This Year': 'this_year'
   });
 
-  _handleFlatpickrClick(e) {
-    e.stopPropagation();
+  _handleFlatpickrClick(event) {
+    event.stopPropagation();
   }
 
   @action
@@ -79,24 +77,24 @@ export default class DateFiltersRenderer extends FiltersRenderer {
 
   @action
   selectMovingDate(value) {
-    this.args.column.set('filters', [{ key: 'value', value: value, extra: { timezone: this.timezone } }]);
+    this.args.column.set('filters', [{ key: 'value', value, extra: { timezone: this.timezone } }]);
     this._currentMovingDateOption = value;
     this.args.manager.hooks.onColumnsChange('columns:change');
   }
 
   @action
   selectFixedDate(value) {
-    let [fromDate, toDate] = value;
+    const [fromDate, toDate] = value;
 
-    if (fromDate && toDate) {
-      this._sendEndOfTheDayOnDate(toDate);
-      this.args.column.set('filters', [
-        { key: 'lower_bound', value: (+fromDate / 1000).toString() },
-        { key: 'upper_bound', value: (+toDate / 1000).toString() }
-      ]);
+    if (!fromDate || !toDate) return;
 
-      this.args.manager.hooks.onColumnsChange('columns:change');
-    }
+    this._sendEndOfTheDayOnDate(toDate);
+    this.args.column.set('filters', [
+      { key: 'lower_bound', value: (+fromDate / 1000).toString() },
+      { key: 'upper_bound', value: (+toDate / 1000).toString() }
+    ]);
+
+    this.args.manager.hooks.onColumnsChange('columns:change');
   }
 
   @action

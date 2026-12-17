@@ -13,7 +13,7 @@ import {
 
 export const buildColumnDefinition = (key: string, extra?: { [key: string]: any }): ColumnDefinition => {
   const defaultColumnDefinition = {
-    key: key,
+    key,
     type: 'text',
     name: `Name: ${key}`,
     clustering_key: '',
@@ -33,12 +33,10 @@ export const buildColumnDefinition = (key: string, extra?: { [key: string]: any 
   return Object.assign(defaultColumnDefinition, extra || {});
 };
 
-export const buildColumn = (key: string, extra?: { [key: string]: any; filters?: Filter[] }): Column => {
-  return {
-    definition: buildColumnDefinition(key, extra || {}),
-    filters: extra?.filters || []
-  };
-};
+export const buildColumn = (key: string, extra?: { [key: string]: any; filters?: Filter[] }): Column => ({
+  definition: buildColumnDefinition(key, extra || {}),
+  filters: extra?.filters || []
+});
 
 export default class TableManager implements ITableManager {
   fetchColumnDefinitions(): Promise<ColumnDefinitionResponse> {

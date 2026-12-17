@@ -26,9 +26,7 @@ export default class HyperTableV2FilteringRenderersOrdering extends Component<Hy
     super(owner, args);
 
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this._selectedDirection = null;
-      }
+      if (columns.includes(args.column)) this._selectedDirection = null;
     });
   }
 

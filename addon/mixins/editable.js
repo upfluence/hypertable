@@ -21,16 +21,14 @@ export default Mixin.create({
   }),
 
   toggleEditing: action(function (value, autosave = false) {
-    if (value && typeof value !== 'string') {
-      value = value.toString();
-    }
+    if (value && typeof value !== 'string') value = value.toString();
 
-    let editStatus = this.manager.get('editStatus');
-    let elementEditStatus = editStatus.find((status) => status.id === this.element.id);
+    const editStatus = this.manager.get('editStatus');
+    const elementEditStatus = editStatus.find((status) => status.id === this.element.id);
 
     // check if autosave is set to true
     // will initialize the item's edit status
-    if (autosave) {
+    if (autosave)
       this.manager.set('editStatus', [
         ...this.manager.editStatus,
         EmberObject.create({
@@ -40,7 +38,6 @@ export default Mixin.create({
           id: this.element.id
         })
       ]);
-    }
 
     // no editing status -> user hasn't started modification
     // editing status = success -> user has finished modification
@@ -57,12 +54,10 @@ export default Mixin.create({
 
     // this is useful if user has abandoned a modification while it was unsaved or unvalidated
     // it will visually reset the unsaved value to the real value saved in the backend
-    if (this.value !== this.editableValue) {
-      this.set('editableValue', this.value);
-    }
+    if (this.value !== this.editableValue) this.set('editableValue', this.value);
 
     // sets the global editing status to let the table know of any on going editing
-    if (!elementEditStatus) {
+    if (!elementEditStatus)
       this.manager.set('editStatus', [
         ...this.manager.editStatus,
         EmberObject.create({
@@ -72,9 +67,7 @@ export default Mixin.create({
           id: this.element.id
         })
       ]);
-    } else {
-      elementEditStatus.set('status', 'editing');
-    }
+    else elementEditStatus.set('status', 'editing');
 
     // automatically focuses the input
     // eslint-disable-next-line ember/no-incorrect-calls-with-inline-anonymous-functions

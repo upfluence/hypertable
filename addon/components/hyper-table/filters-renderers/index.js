@@ -14,14 +14,11 @@ export default class FiltersRenderer extends Component {
 
   @action
   removeColumn() {
-    if (this.args.manager.tetherInstance) {
-      this.args.manager.destroyTetherInstance();
-    }
+    if (this.args.manager.tetherInstance) this.args.manager.destroyTetherInstance();
 
     this.args.manager.toggleColumnVisibility(this.args.column.field, this.args.column).then(() => {
-      if (this.args.manager.hooks.onColumnsChange) {
+      if (this.args.manager.hooks.onColumnsChange)
         this.args.manager.hooks.onColumnsChange('columns:change', { visibilityChanged: true });
-      }
     });
   }
 }

@@ -16,16 +16,12 @@ export default Component.extend({
   toggleAppliedFacet: action(function (facet) {
     set(facet, 'applied', !facet.applied);
 
-    if (this.onToggleAppliedFacet) {
-      this.onToggleAppliedFacet(facet);
-    }
+    if (this.onToggleAppliedFacet) this.onToggleAppliedFacet(facet);
 
     later(() => {
       this.column.applyFacets(
         this.filteringKey,
-        this.facets.filter((f) => {
-          return f.applied && !isEmpty(f.identifier);
-        })
+        this.facets.filter((f) => f.applied && !isEmpty(f.identifier))
       );
     }, 500);
   })

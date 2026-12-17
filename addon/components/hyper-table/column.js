@@ -28,9 +28,7 @@ export default Component.extend({
   }),
 
   _orderingClass: computed('_ordered', 'column.orderDirection', function () {
-    if (this._ordered) {
-      return `hypertable__column--ordered-${this.column.orderDirection}`;
-    }
+    if (this._ordered) return `hypertable__column--ordered-${this.column.orderDirection}`;
 
     return;
   }),
@@ -40,9 +38,7 @@ export default Component.extend({
   _supportsOrderingOrFiltering: or('_orderable', '_filterable'),
 
   _typeInferredFiltersRenderingComponent: computed('column.type', function () {
-    if (AVAILABLE_RENDERERS.includes(this.column.type)) {
-      return `hyper-table/filters-renderers/${this.column.type}`;
-    }
+    if (AVAILABLE_RENDERERS.includes(this.column.type)) return `hyper-table/filters-renderers/${this.column.type}`;
 
     return;
   }),
@@ -51,7 +47,7 @@ export default Component.extend({
 
   didReceiveAttrs() {
     this._super();
-    if (this.column && !this.column.renderingComponent) {
+    if (this.column && !this.column.renderingComponent)
       AVAILABLE_RENDERERS.forEach((rendererType) => {
         defineProperty(
           this,
@@ -61,20 +57,15 @@ export default Component.extend({
           })
         );
       });
-    }
   },
 
   willDestroyElement() {
     this._super(...arguments);
-    if (this.manager.tetherOn !== this.column.key) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn !== this.column.key) this.manager.destroyTetherInstance();
   },
 
   toggleFiltersPanel: action(function () {
-    if (this.manager.tetherOn !== this.column.key) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn !== this.column.key) this.manager.destroyTetherInstance();
 
     this.manager.triggerTetherContainer(
       this.column.key,
@@ -99,10 +90,10 @@ export default Component.extend({
   orderColumn: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.options.features.ordering && this.column.orderable) {
-      let nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
+    if (!this.manager.options.features.ordering || !this.column.orderable) return;
 
-      this.manager.updateOrdering(this.column, `${this.column.orderKey}:${nextDirection}`);
-    }
+    const nextDirection = this.column.orderDirection === 'desc' ? 'asc' : 'desc';
+
+    this.manager.updateOrdering(this.column, `${this.column.orderKey}:${nextDirection}`);
   })
 });

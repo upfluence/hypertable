@@ -63,14 +63,14 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
   });
 
   test('it resets the filters', async function (this: TestContext, assert: Assert) {
-    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+      Promise.resolve({
         columns: [
           buildColumn('foo', { filters: [{ key: 'filter1', value: 'toto' }] }),
           buildColumn('foo', { filters: [{ key: 'filter2', value: 'foo' }] })
         ]
-      });
-    });
+      })
+    );
     await this.handler.fetchColumns();
 
     await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
@@ -373,15 +373,13 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
 
         sinon.stub(rowsFetcher, 'fetch').callsFake(async () => {
           fetchCallCount++;
-          if (fetchCallCount === 1) {
-            return { rows: [], meta: { total: 0 } };
-          } else {
-            if (defaultRows.length === 0) {
-              const result = await new RowsFetcher().fetch(0, 50);
-              defaultRows = result.rows;
-            }
-            return { rows: defaultRows, meta: { total: defaultRows.length } };
+          if (fetchCallCount === 1) return { rows: [], meta: { total: 0 } };
+
+          if (defaultRows.length === 0) {
+            const result = await new RowsFetcher().fetch(0, 50);
+            defaultRows = result.rows;
           }
+          return { rows: defaultRows, meta: { total: defaultRows.length } };
         });
 
         this.options = {
@@ -437,9 +435,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
 
   module('empty state', function (hooks) {
     hooks.beforeEach(function (this: TestContext) {
-      sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => {
-        return Promise.resolve({ rows: [], meta: { total: 0 } });
-      });
+      sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => Promise.resolve({ rows: [], meta: { total: 0 } }));
     });
 
     test('it displays the default empty state if there is no named block passed', async function (assert: Assert) {
@@ -475,9 +471,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
 
   module('error state', function () {
     test('It displays an error state when the fetchRows call fails', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => {
-        return Promise.reject(new Error());
-      });
+      sinon.stub(this.rowsFetcher, 'fetch').callsFake(() => Promise.reject(new Error()));
 
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
       assert.dom('.hypertable__state .upf-badge--error').exists();
@@ -485,9 +479,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
     });
 
     test('It displays an error state when the fetchColumns call fails', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.reject(new Error());
-      });
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => Promise.reject(new Error()));
 
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
       assert.dom('.hypertable__state .upf-badge--error').exists();
@@ -495,9 +487,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
     });
 
     test('It displays an error state when the fetchColumnDefinitions call fails', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumnDefinitions').callsFake(() => {
-        return Promise.reject(new Error());
-      });
+      sinon.stub(this.tableManager, 'fetchColumnDefinitions').callsFake(() => Promise.reject(new Error()));
 
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
       assert.dom('.hypertable__state .upf-badge--error').exists();
@@ -953,8 +943,8 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
 
   module('jumping to the last column', function () {
     skip('the button to jump to the last column is displayed if there is overflow', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+        Promise.resolve({
           columns: [
             buildColumn('foo', { filters: [{ key: 'filter1', value: 'toto' }] }),
             buildColumn('foo', { filters: [{ key: 'filter2', value: 'foo' }] }),
@@ -962,8 +952,8 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             buildColumn('foo', { filters: [{ key: 'filter2', value: 'foo' }] }),
             buildColumn('foo', { filters: [{ key: 'filter2', value: 'foo' }] })
           ]
-        });
-      });
+        })
+      );
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
 
       assert.dom('.scroll-button-container').exists();
@@ -1026,11 +1016,11 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
     });
 
     test('the global Reset all button is displayed when filtering is applied', async function (this: TestContext, assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+        Promise.resolve({
           columns: [buildColumn('foo', { filters: [{ key: 'filter1', value: 'toto' }] })]
-        });
-      });
+        })
+      );
 
       await this.handler.fetchColumns();
 
@@ -1088,7 +1078,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             foo: 'ekip',
             bar: 'hello',
             total: 123,
-            date: 1643386394
+            date: 1_643_386_394
           },
           {
             influencerId: 43,
@@ -1098,7 +1088,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             holderType: 'list',
             foo: 'second',
             bar: 'second bar',
-            total: 123123,
+            total: 123_123,
             date: 0
           }
         ],
@@ -1116,7 +1106,7 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
             foo: 'third',
             bar: 'third bar',
             total: 65,
-            date: 1643396394
+            date: 1_643_396_394
           },
           {
             influencerId: 44,
@@ -1161,11 +1151,11 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
     });
 
     test('Sticky attribute provided with right side - column renders with sticky-right class', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+        Promise.resolve({
           columns: [buildColumn('foo'), buildColumn('bar', { position: { sticky: true, side: 'right' } })]
-        });
-      });
+        })
+      );
 
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
 
@@ -1173,11 +1163,11 @@ module('Integration | Component | hyper-table-v2', function (hooks) {
     });
 
     test('Sticky attribute provided with left side - column renders with sticky-left class', async function (this: TestContext, assert: Assert) {
-      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-        return Promise.resolve({
+      sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+        Promise.resolve({
           columns: [buildColumn('foo'), buildColumn('bar', { position: { sticky: true, side: 'left' } })]
-        });
-      });
+        })
+      );
 
       await render(hbs`<HyperTableV2 @handler={{this.handler}} />`);
 

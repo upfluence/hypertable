@@ -15,10 +15,7 @@ export default Component.extend(CellRendererMixin, {
   }),
 
   formattedList: computed('value.[]', 'firstItem.name', function () {
-    if (this.firstItem.name) {
-      return this.value.map((item) => item.name).join('<br>');
-    }
-    return this.value.slice().join('<br>');
+    return this.firstItem.name ? this.value.map((item) => item.name).join('<br>') : this.value.slice().join('<br>');
   }),
 
   goToUrl: action(function (url, locked, event) {
@@ -34,9 +31,7 @@ export default Component.extend(CellRendererMixin, {
   toggleList: action(function (event) {
     event.stopPropagation();
 
-    if (this.manager.tetherOn !== this.elementId) {
-      this.manager.destroyTetherInstance();
-    }
+    if (this.manager.tetherOn !== this.elementId) this.manager.destroyTetherInstance();
 
     this.manager.triggerTetherContainer(
       this.elementId,

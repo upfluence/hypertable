@@ -16,21 +16,17 @@ export default Component.extend({
 
   click() {
     if (this.loading) return;
-    let editStatus = this.manager.get('editStatus').find((editStatus) => {
-      return editStatus.status === 'editing' || editStatus.status === 'error';
-    });
+    const editStatus = this.manager
+      .get('editStatus')
+      .find((editStatus) => editStatus.status === 'editing' || editStatus.status === 'error');
 
-    let isAutosave = this.column && (this.column.autosave || this.column.field.autosave);
+    const isAutosave = this.column && (this.column.autosave || this.column.field.autosave);
 
     if (this.manager.hooks.onRowClicked && !editStatus && !this.selection && !isAutosave)
       this.manager.hooks.onRowClicked(this.item, (this.column || {}).key);
 
-    if (this.manager.availableFieldsPanel) {
-      this.manager.toggleProperty('availableFieldsPanel');
-    }
+    if (this.manager.availableFieldsPanel) this.manager.toggleProperty('availableFieldsPanel');
 
-    if (this.manager.availableTableViews) {
-      this.manager.toggleProperty('availableTableViews');
-    }
+    if (this.manager.availableTableViews) this.manager.toggleProperty('availableTableViews');
   }
 });

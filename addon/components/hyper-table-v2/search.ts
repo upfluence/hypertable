@@ -21,16 +21,14 @@ export default class HyperTableV2Search extends Component<HyperTableV2SearchArgs
     super(owner, args);
     this.searchQuery = args.handler.columns[0]?.filters.find((filter) => filter.key === 'value')?.value ?? '';
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.handler?.columns[0])) {
-        this.searchQuery = '';
-      }
+      if (columns.includes(args.handler?.columns[0])) this.searchQuery = '';
     });
   }
 
   get searchPlaceholder(): string {
     if (this.args.placeholder) return this.args.placeholder;
     else if (this.args.handler?.columns[0]?.definition?.name)
-      return this.intl.t('hypertable.header.search_by') + ' ' + this.args.handler.columns[0].definition.name;
+      return `${this.intl.t('hypertable.header.search_by')} ${this.args.handler.columns[0].definition.name}`;
     return this.intl.t('hypertable.header.search');
   }
 

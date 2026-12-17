@@ -22,19 +22,15 @@ export default Component.extend(FiltersRendererMixin, {
   }),
 
   currentExistenceFilter: computed('column.filters.[]', 'lowerBoundFilter', 'upperBoundFilter', function () {
-    let _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
+    const _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
 
-    if (_existenceFilter) {
-      return _existenceFilter.value;
-    }
+    if (_existenceFilter) return _existenceFilter.value;
 
     return this.lowerBoundFilter || this.upperBoundFilter ? 'with' : null;
   }),
 
   _: observer('lowerBoundFilter', 'upperBoundFilter', function () {
-    if (this.lowerBoundFilter || this.upperBoundFilter) {
-      debounce(this, this._addRangeFilter, 1000);
-    }
+    if (this.lowerBoundFilter || this.upperBoundFilter) debounce(this, this._addRangeFilter, 1000);
   }),
 
   _addRangeFilter() {
@@ -57,15 +53,15 @@ export default Component.extend(FiltersRendererMixin, {
 
   didReceiveAttrs() {
     this._super();
-    if (this.column) {
-      let lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
-      let upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+    if (!this.column) return;
 
-      this.setProperties({
-        lowerBoundFilter: lowerBound?.value,
-        upperBoundFilter: upperBound?.value
-      });
-    }
+    const lowerBound = this.column.filters.find((filter) => filter.key === 'lower_bound');
+    const upperBound = this.column.filters.find((filter) => filter.key === 'upper_bound');
+
+    this.setProperties({
+      lowerBoundFilter: lowerBound?.value,
+      upperBoundFilter: upperBound?.value
+    });
   },
 
   orderingOptionChanged: action(function (value) {

@@ -1,7 +1,7 @@
 'use strict';
 
 module.exports = function (environment) {
-  let ENV = {
+  const ENV = {
     modulePrefix: 'dummy',
     environment,
     rootURL: '/',
@@ -43,10 +43,8 @@ module.exports = function (environment) {
     ENV.APP.autoboot = false;
   }
 
-  if (environment === 'production') {
-    ENV.rootURL = '/hypertable/';
-    // here you can enable a production-specific feature
-  }
+  if (environment === 'production') ENV.rootURL = '/hypertable/';
+  // here you can enable a production-specific feature
 
   return ENV;
 };

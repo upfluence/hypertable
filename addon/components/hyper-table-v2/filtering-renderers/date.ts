@@ -52,9 +52,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     this._currentMovingDateOption = filter ? filter.value : null;
     this.filterOption = this._currentMovingDateOption ? this.movingOptionKey : 'fixed';
     args.handler.on('reset-columns', (columns) => {
-      if (columns.includes(args.column)) {
-        this._resetStates();
-      }
+      if (columns.includes(args.column)) this._resetStates();
     });
     this._initBounderingFilters();
   }
@@ -62,18 +60,16 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   private _initBounderingFilters(): void {
     const lowerBoundFilter = this.args.column.filters.find((filter) => filter.key === 'lower_bound');
     const upperBoundFilter = this.args.column.filters.find((filter) => filter.key === 'upper_bound');
-    if (lowerBoundFilter && upperBoundFilter) {
+    if (lowerBoundFilter && upperBoundFilter)
       this._currentDateValue = [
         moment.unix(parseInt(lowerBoundFilter.value)).toDate(),
         moment.unix(parseInt(upperBoundFilter.value)).toDate()
       ];
-    } else {
-      this._currentDateValue = [];
-    }
+    else this._currentDateValue = [];
   }
 
-  private _handleFlatpickrClick(e: any): void {
-    e.stopPropagation();
+  private _handleFlatpickrClick(event: any): void {
+    event.stopPropagation();
   }
 
   @action
@@ -98,7 +94,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     this.args.handler.applyFilters(this.args.column, [
       { key: 'lower_bound', value: '' },
       { key: 'upper_bound', value: '' },
-      { key: this.movingOptionKey, value: value, extra: { timezone: this.timezone } }
+      { key: this.movingOptionKey, value, extra: { timezone: this.timezone } }
     ]);
   }
 
@@ -106,14 +102,14 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   selectFixedDate(value: any): void {
     const [fromDate, toDate] = value;
 
-    if (fromDate && toDate) {
-      this.sendEndOfTheDayOnDate(toDate);
-      this.args.handler.applyFilters(this.args.column, [
-        { key: this.movingOptionKey, value: '' },
-        { key: 'lower_bound', value: (+fromDate / 1000).toString() },
-        { key: 'upper_bound', value: (+toDate / 1000).toString() }
-      ]);
-    }
+    if (!fromDate || !toDate) return;
+
+    this.sendEndOfTheDayOnDate(toDate);
+    this.args.handler.applyFilters(this.args.column, [
+      { key: this.movingOptionKey, value: '' },
+      { key: 'lower_bound', value: (+fromDate / 1000).toString() },
+      { key: 'upper_bound', value: (+toDate / 1000).toString() }
+    ]);
   }
 
   @action

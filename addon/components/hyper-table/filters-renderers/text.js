@@ -21,23 +21,21 @@ export default Component.extend(FiltersRendererMixin, {
   },
 
   currentExistenceFilter: computed('column.filters.[]', '_searchQuery', function () {
-    let _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
+    const _existenceFilter = this.column.filters.find((filter) => filter.key === 'existence');
 
-    if (_existenceFilter) {
-      return _existenceFilter.value;
-    }
+    if (_existenceFilter) return _existenceFilter.value;
 
     return this._searchQuery ? 'with' : null;
   }),
 
   _addSearchFilter() {
-    if (this._searchQuery !== null) {
-      this.column.set(
-        'filters',
-        isEmpty(this._searchQuery) ? [] : [{ key: this.searchKey || 'value', value: this._searchQuery }]
-      );
-      this.manager.hooks.onColumnsChange('columns:change');
-    }
+    if (this._searchQuery === null) return;
+
+    this.column.set(
+      'filters',
+      isEmpty(this._searchQuery) ? [] : [{ key: this.searchKey || 'value', value: this._searchQuery }]
+    );
+    this.manager.hooks.onColumnsChange('columns:change');
   },
 
   _searchQueryObserver: observer('_searchQuery', function () {

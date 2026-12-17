@@ -21,7 +21,7 @@ module('Integration | Component | hyper-table-v2/cell-renderers/amount', functio
   });
 
   test('it renders the amount converted from cents', async function (this: TestContext, assert) {
-    this.row = { amount: { cents: 10000, currency: 'USD' } };
+    this.row = { amount: { cents: 10_000, currency: 'USD' } };
 
     await render(
       hbs`<HyperTableV2::CellRenderers::Amount @handler={{this.handler}} @row={{this.row}} @column={{this.column}} />`
@@ -31,7 +31,7 @@ module('Integration | Component | hyper-table-v2/cell-renderers/amount', functio
   });
 
   test('it renders the amount with the currency of the value', async function (this: TestContext, assert) {
-    this.row = { amount: { cents: 10000, currency: 'EUR' } };
+    this.row = { amount: { cents: 10_000, currency: 'EUR' } };
 
     await render(
       hbs`<HyperTableV2::CellRenderers::Amount @handler={{this.handler}} @row={{this.row}} @column={{this.column}} />`

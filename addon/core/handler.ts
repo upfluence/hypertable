@@ -78,9 +78,7 @@ export default class TableHandler {
   }
 
   get renderingResolver(): RendererResolver {
-    if (this._renderingResolver) {
-      return this._renderingResolver;
-    }
+    if (this._renderingResolver) return this._renderingResolver;
 
     this._renderingResolver = new BaseRenderingResolver(this._context);
     return this._renderingResolver;
@@ -139,9 +137,8 @@ export default class TableHandler {
   }
 
   async updateRowById(recordId: number): Promise<void> {
-    if (!this.rowsFetcher.fetchById) {
+    if (!this.rowsFetcher.fetchById)
       throw new Error('[Hypertable/Handler] The RowsFetcher in use does not support fetchById.');
-    }
 
     if (!this.rows.find((row: Row) => row.record_id === recordId)) return Promise.resolve();
 
@@ -196,9 +193,7 @@ export default class TableHandler {
     } catch (error) {
       const message = error instanceof Error ? error.message : String(error);
 
-      if (!message.includes('did not exist on the instance')) {
-        throw error;
-      }
+      if (!message.includes('did not exist on the instance')) throw error;
     }
 
     return this;
@@ -212,7 +207,7 @@ export default class TableHandler {
    */
   async addColumn(definition: ColumnDefinition): Promise<void> {
     return this.tableManager
-      .upsertColumns({ columns: [...this.columns, ...[{ definition: definition, filters: [] }]] })
+      .upsertColumns({ columns: [...this.columns, ...[{ definition, filters: [] }]] })
       .then(({ columns }) => {
         this.reinitColumnsAndRows(columns);
       });
@@ -232,10 +227,10 @@ export default class TableHandler {
       })
       .then(({ columns }) => {
         this.columns = columns;
-        if (columnToRemove.length > 0 && columnToRemove[0].filters.length > 0) {
-          this.reinitColumnsAndRows(columns);
-          this.triggerEvent('remove-column');
-        }
+        if (columnToRemove.length === 0 || columnToRemove[0].filters.length === 0) return;
+
+        this.reinitColumnsAndRows(columns);
+        this.triggerEvent('remove-column');
       });
   }
 
@@ -272,9 +267,8 @@ export default class TableHandler {
     if (rowsToPrepend.length === 0) return;
 
     this.rows = [...rowsToPrepend, ...this.rows];
-    if (this.rowsMeta) {
-      this.rowsMeta = { ...this.rowsMeta, total: this.rowsMeta.total + rowsToPrepend.length };
-    }
+    if (this.rowsMeta) this.rowsMeta = { ...this.rowsMeta, total: this.rowsMeta.total + rowsToPrepend.length };
+
     this.triggerEvent('prepend-rows', rowsToPrepend);
   }
 
@@ -308,9 +302,8 @@ export default class TableHandler {
    * @returns {Promise<FacetsResponse>}
    */
   async fetchFacets(columnKey: string, filteringKey: string, searchValue?: string): Promise<FacetsResponse> {
-    if (!this.tableManager.fetchFacets) {
+    if (!this.tableManager.fetchFacets)
       throw new Error('[Hypertable/Handler] The TableManager in use does not support facetting.');
-    }
 
     return this.tableManager.fetchFacets(columnKey, filteringKey, searchValue);
   }
@@ -328,22 +321,19 @@ export default class TableHandler {
       .reduce((acc, v) => {
         const filterWithSameKey = acc.find((filter) => filter.key === v.key);
 
-        if (filterWithSameKey) {
-          filterWithSameKey.value = v.value;
-        } else {
-          acc.push(v);
-        }
+        if (filterWithSameKey) filterWithSameKey.value = v.value;
+        else acc.push(v);
 
         return acc;
       }, initialFiltersWithoutDuplicates)
       .filter((f) => !isEmpty(f.key) && !isEmpty(f.value));
     set(column, 'filters', newFilters);
 
-    return this.tableManager.upsertColumns({ columns: this.columns }).then(({ columns }) => {
-      return this.reinitColumnsAndRows(columns).then(() => {
+    return this.tableManager.upsertColumns({ columns: this.columns }).then(({ columns }) =>
+      this.reinitColumnsAndRows(columns).then(() => {
         this.triggerEvent('apply-filters', column, filters);
-      });
-    });
+      })
+    );
   }
 
   /**
@@ -354,9 +344,7 @@ export default class TableHandler {
    * @returns {Promise<void>}
    */
   async applyOrder(column: Column, direction: OrderDirection): Promise<void> {
-    if (this._lastOrderedColumn && this._lastOrderedColumn !== column) {
-      set(this._lastOrderedColumn, 'order', undefined);
-    }
+    if (this._lastOrderedColumn && this._lastOrderedColumn !== column) set(this._lastOrderedColumn, 'order', undefined);
 
     set(column, 'order', { key: column.definition.key, direction });
 
@@ -379,9 +367,7 @@ export default class TableHandler {
       set(column, 'order', undefined);
     });
 
-    if (this.columns.length === columnsToReset.length) {
-      this.clearSelection();
-    }
+    if (this.columns.length === columnsToReset.length) this.clearSelection();
 
     return this.tableManager.upsertColumns({ columns: this.columns }).then(({ columns }) => {
       this.reinitColumnsAndRows(columns);
@@ -408,9 +394,7 @@ export default class TableHandler {
    * @returns {void}
    */
   onBottomReached(): void {
-    if (!this.loadingRows && (!this.rowsMeta || this.rowsMeta.total > this.rows.length)) {
-      this.fetchRows();
-    }
+    if (!this.loadingRows && (!this.rowsMeta || this.rowsMeta.total > this.rows.length)) this.fetchRows();
   }
 
   /**
@@ -419,16 +403,18 @@ export default class TableHandler {
    * @param {boolean} toggled
    */
   toggleSelectAll(toggled: boolean): void {
-    if (toggled) {
-      if (this.rowsMeta?.total === this.rows.length) {
-        this.selectAllGlobal();
-      } else {
-        this.selection = this.rows;
-        this._selectionAnchor = undefined;
-      }
-    } else {
+    if (!toggled) {
       this.clearSelection();
+      return;
     }
+
+    if (this.rowsMeta?.total === this.rows.length) {
+      this.selectAllGlobal();
+      return;
+    }
+
+    this.selection = this.rows;
+    this._selectionAnchor = undefined;
   }
 
   /**
@@ -462,13 +448,10 @@ export default class TableHandler {
     this.selection = this.selection instanceof Array ? this.selection : [];
     this._selectionAnchor = row;
 
-    if (this.selection.includes(row)) {
-      this.selection = this.selection.filter((selectedRow: Row) => selectedRow !== row);
-    } else {
+    if (this.selection.includes(row)) this.selection = this.selection.filter((selectedRow: Row) => selectedRow !== row);
+    else {
       this.selection = [...this.selection, row];
-      if (this.selection.length === this.rowsMeta?.total) {
-        this.selection = 'all';
-      }
+      if (this.selection.length === this.rowsMeta?.total) this.selection = 'all';
     }
   }
 
@@ -480,11 +463,8 @@ export default class TableHandler {
   updateExclusion(row: Row): void {
     this._selectionAnchor = row;
 
-    if (this.exclusion.includes(row)) {
-      this.exclusion = this.exclusion.filter((excludedRow: Row) => excludedRow !== row);
-    } else {
-      this.exclusion = [...this.exclusion, row];
-    }
+    if (this.exclusion.includes(row)) this.exclusion = this.exclusion.filter((excludedRow: Row) => excludedRow !== row);
+    else this.exclusion = [...this.exclusion, row];
   }
 
   updateSelectionRange(row: Row): boolean {
@@ -499,11 +479,8 @@ export default class TableHandler {
 
     this._selectionAnchor = row;
 
-    if (this.selection === 'all') {
-      this.applyRangeToExclusion(range, !selected);
-    } else {
-      this.applyRangeToSelection(this.selection, range, selected);
-    }
+    if (this.selection === 'all') this.applyRangeToExclusion(range, !selected);
+    else this.applyRangeToSelection(this.selection, range, selected);
 
     return true;
   }
@@ -535,13 +512,13 @@ export default class TableHandler {
    * Destroy the current Tether instance if any.
    */
   destroyTetherInstance(): void {
-    if (this.tetherInstance) {
-      //@ts-expect-error - element does not exist on Tether
-      this.tetherInstance.element.remove();
-      this.tetherInstance.destroy();
-      this.tetherInstance = undefined;
-      this.tetherOn = '';
-    }
+    if (!this.tetherInstance) return;
+
+    //@ts-expect-error - element does not exist on Tether
+    this.tetherInstance.element.remove();
+    this.tetherInstance.destroy();
+    this.tetherInstance = undefined;
+    this.tetherOn = '';
   }
 
   teardown(): void {
@@ -556,25 +533,21 @@ export default class TableHandler {
     const fromIndex = this.rows.indexOf(from);
     const toIndex = this.rows.indexOf(to);
 
-    if (fromIndex === -1 || toIndex === -1) return [];
-
-    return this.rows.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
+    return fromIndex === -1 || toIndex === -1
+      ? []
+      : this.rows.slice(Math.min(fromIndex, toIndex), Math.max(fromIndex, toIndex) + 1);
   }
 
   private applyRangeToExclusion(range: Row[], excluded: boolean): void {
     this.exclusion = this.mergeRange(this.exclusion, range, excluded);
 
-    if (this.exclusion.length === this.rowsMeta?.total) {
-      this.clearSelection();
-    }
+    if (this.exclusion.length === this.rowsMeta?.total) this.clearSelection();
   }
 
   private applyRangeToSelection(selection: Row[], range: Row[], selected: boolean): void {
     this.selection = this.mergeRange(selection, range, selected);
 
-    if (selected && this.selection.length === this.rowsMeta?.total) {
-      this.selection = 'all';
-    }
+    if (selected && this.selection.length === this.rowsMeta?.total) this.selection = 'all';
   }
 
   private mergeRange(rows: Row[], range: Row[], included: boolean): Row[] {
@@ -585,11 +558,8 @@ export default class TableHandler {
   }
 
   private upsertTetherInstance(options: Tether.ITetherOptions): void {
-    if (this.tetherInstance) {
-      this.tetherInstance.setOptions(options);
-    } else {
-      this.tetherInstance = new Tether(options);
-    }
+    if (this.tetherInstance) this.tetherInstance.setOptions(options);
+    else this.tetherInstance = new Tether(options);
 
     scheduleOnce('afterRender', this, this.showTetherInstance);
   }
@@ -597,7 +567,7 @@ export default class TableHandler {
   private showTetherInstance(): void {
     if (!this.tetherInstance) return;
 
-    (<any>this.tetherInstance).element.classList.add('js--visible');
+    (this.tetherInstance as any).element.classList.add('js--visible');
   }
 
   private reinitColumnsAndRows(columns: Column[]): Promise<void> {
@@ -605,14 +575,12 @@ export default class TableHandler {
     columns.forEach((column) => {
       const existingColumn = this.columns.find((c) => c.definition.key === column.definition.key);
 
-      if (!existingColumn) {
-        this.columns.splice(columns.indexOf(column), 0, column);
-        shouldRedraw = true;
-      }
+      if (existingColumn) return;
+
+      this.columns.splice(columns.indexOf(column), 0, column);
+      shouldRedraw = true;
     });
-    if (shouldRedraw) {
-      this.columns = [...this.columns];
-    }
+    if (shouldRedraw) this.columns = [...this.columns];
 
     this.rows = [];
     this.currentPage = 1;

@@ -20,11 +20,11 @@ module('Integration | Component | hyper-table-v2/filtering-renderers/common/exis
     this.rowsFetcher = new RowsFetcher();
     this.handler = new TableHandler(this, this.tableManager, this.rowsFetcher);
 
-    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() => {
-      return Promise.resolve({
+    sinon.stub(this.tableManager, 'fetchColumns').callsFake(() =>
+      Promise.resolve({
         columns: [buildColumn('date', { type: 'timestamp', size: FieldSize.Large, filterable: true, orderable: true })]
-      });
-    });
+      })
+    );
 
     await this.handler.fetchColumns();
 
