@@ -68,8 +68,8 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
     else this._currentDateValue = [];
   }
 
-  private _handleFlatpickrClick(e: any): void {
-    e.stopPropagation();
+  private _handleFlatpickrClick(event: any): void {
+    event.stopPropagation();
   }
 
   @action
@@ -102,7 +102,7 @@ export default class HyperTableV2FilteringRenderersDate extends Component<HyperT
   selectFixedDate(value: any): void {
     const [fromDate, toDate] = value;
 
-    if (!(fromDate && toDate)) return;
+    if (!fromDate || !toDate) return;
 
     this.sendEndOfTheDayOnDate(toDate);
     this.args.handler.applyFilters(this.args.column, [

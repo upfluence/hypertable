@@ -21,9 +21,9 @@ module('Integration | Component | hyper-table/localstorage', function (hooks) {
       assert.expect(1);
       try {
         this.table = this.owner.lookup('service:hypertable-manager').createTable({ features: { localStorage: true } });
-      } catch (err) {
+      } catch (error) {
         assert.strictEqual(
-          err.message,
+          error.message,
           '[Hypertable] Trying to use localStorage store without a store name. Please set "options.name".'
         );
       }

@@ -19,9 +19,7 @@ export default Component.extend({
   _dateFormat: or('column.date_format', '_defaultDateFormat'),
 
   _formattedDate: computed('value', '_dateFormat', function () {
-    let _date;
-
-    _date = typeOf(this.value) === 'date' ? moment(this.value) : moment.unix(this.value);
+    const _date = typeOf(this.value) === 'date' ? moment(this.value) : moment.unix(this.value);
 
     return _date.format(this._dateFormat);
   })

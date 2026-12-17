@@ -40,27 +40,27 @@ export default class implements RendererResolver {
   }
 
   lookupComponent(
-    columnDef: ColumnDefinition,
+    columnDefinition: ColumnDefinition,
     rendererType: 'header' | 'cell' | 'filter'
   ): Promise<ResolvedRenderingComponent> {
     return Promise.resolve({
       component: ensureSafeComponent(
-        (rendererMatchers[columnDef.type] || rendererMatchers.default)[rendererType] ||
+        (rendererMatchers[columnDefinition.type] || rendererMatchers.default)[rendererType] ||
           rendererMatchers.default[rendererType],
         this._context
       ) as GlimmerComponent
     });
   }
 
-  lookupHeaderComponent(columnDef: ColumnDefinition): Promise<ResolvedRenderingComponent> {
-    return this.lookupComponent(columnDef, 'header');
+  lookupHeaderComponent(columnDefinition: ColumnDefinition): Promise<ResolvedRenderingComponent> {
+    return this.lookupComponent(columnDefinition, 'header');
   }
 
-  lookupCellComponent(columnDef: ColumnDefinition): Promise<ResolvedRenderingComponent> {
-    return this.lookupComponent(columnDef, 'cell');
+  lookupCellComponent(columnDefinition: ColumnDefinition): Promise<ResolvedRenderingComponent> {
+    return this.lookupComponent(columnDefinition, 'cell');
   }
 
-  lookupFilteringComponent(columnDef: ColumnDefinition): Promise<ResolvedRenderingComponent> {
-    return this.lookupComponent(columnDef, 'filter');
+  lookupFilteringComponent(columnDefinition: ColumnDefinition): Promise<ResolvedRenderingComponent> {
+    return this.lookupComponent(columnDefinition, 'filter');
   }
 }

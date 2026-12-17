@@ -126,14 +126,15 @@ export default Component.extend({
 
     const ca = document.querySelector('.contextual-actions');
 
-    if (ca)
-      if (this._selectedItems.length > 0) {
-        ca.classList.remove('contextual-actions--no-animation');
-        ca.classList.add('contextual-actions--visible');
-      } else {
-        ca.classList.remove('contextual-actions--visible');
-        ca.classList.add('contextual-actions--hidden');
-      }
+    if (!ca) return;
+
+    if (this._selectedItems.length > 0) {
+      ca.classList.remove('contextual-actions--no-animation');
+      ca.classList.add('contextual-actions--visible');
+    } else {
+      ca.classList.remove('contextual-actions--visible');
+      ca.classList.add('contextual-actions--hidden');
+    }
   }),
 
   _resizeInnerTable() {
@@ -327,13 +328,13 @@ export default Component.extend({
   toggleItem: action(function (item, value) {
     item.set('selected', value);
 
-    if (this.manager._allRowsSelected)
-      if (this.manager.excludedItems.includes(item))
-        this.manager.set(
-          'excludedItems',
-          this.manager.excludedItems.filter((_excludedItem) => _excludedItem !== item)
-        );
-      else this.manager.set('excludedItems', [...this.manager.excludedItems, item]);
+    if (this.manager._allRowsSelected) {
+      const excludedItems = this.manager.excludedItems.includes(item)
+        ? this.manager.excludedItems.filter((_excludedItem) => _excludedItem !== item)
+        : [...this.manager.excludedItems, item];
+
+      this.manager.set('excludedItems', excludedItems);
+    }
 
     this.manager.set('_selectAllChecked', this._selectedCount > 0);
 

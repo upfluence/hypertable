@@ -50,8 +50,8 @@ export default class DateFiltersRenderer extends FiltersRenderer {
     'This Year': 'this_year'
   });
 
-  _handleFlatpickrClick(e) {
-    e.stopPropagation();
+  _handleFlatpickrClick(event) {
+    event.stopPropagation();
   }
 
   @action
@@ -86,7 +86,7 @@ export default class DateFiltersRenderer extends FiltersRenderer {
   selectFixedDate(value) {
     const [fromDate, toDate] = value;
 
-    if (!(fromDate && toDate)) return;
+    if (!fromDate || !toDate) return;
 
     this._sendEndOfTheDayOnDate(toDate);
     this.args.column.set('filters', [

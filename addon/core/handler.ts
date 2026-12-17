@@ -227,7 +227,7 @@ export default class TableHandler {
       })
       .then(({ columns }) => {
         this.columns = columns;
-        if (!(columnToRemove.length > 0 && columnToRemove[0].filters.length > 0)) return;
+        if (columnToRemove.length === 0 || columnToRemove[0].filters.length === 0) return;
 
         this.reinitColumnsAndRows(columns);
         this.triggerEvent('remove-column');
@@ -403,13 +403,18 @@ export default class TableHandler {
    * @param {boolean} toggled
    */
   toggleSelectAll(toggled: boolean): void {
-    if (toggled)
-      if (this.rowsMeta?.total === this.rows.length) this.selectAllGlobal();
-      else {
-        this.selection = this.rows;
-        this._selectionAnchor = undefined;
-      }
-    else this.clearSelection();
+    if (!toggled) {
+      this.clearSelection();
+      return;
+    }
+
+    if (this.rowsMeta?.total === this.rows.length) {
+      this.selectAllGlobal();
+      return;
+    }
+
+    this.selection = this.rows;
+    this._selectionAnchor = undefined;
   }
 
   /**

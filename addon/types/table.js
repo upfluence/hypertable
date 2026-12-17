@@ -133,7 +133,7 @@ export default EmberObject.extend({
     let removeRowNumber = 0;
     data.forEach((removeRow) => {
       const rowDataIndex = this.data.findIndex((row) => row.id === removeRow.id);
-      if (!(rowDataIndex > -1)) return;
+      if (rowDataIndex === -1) return;
 
       this.data.splice(rowDataIndex, 1);
       removeRowNumber++;
