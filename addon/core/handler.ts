@@ -45,6 +45,7 @@ export default class TableHandler {
   private _renderingResolver?: RendererResolver;
   private _lastOrderedColumn?: Column;
   private _selectionAnchor?: Row;
+  private _latestRowsRequest: number = 0;
 
   tableManager: TableManager;
   rowsFetcher: RowsFetcher;
@@ -119,20 +120,26 @@ export default class TableHandler {
   }
 
   async fetchRows(): Promise<void> {
+    this._latestRowsRequest += 1;
+    const request = this._latestRowsRequest;
+    const isOutdated = (): boolean => request !== this._latestRowsRequest;
+
     this.loadingRows = true;
 
     return this.rowsFetcher
       .fetch(this.currentPage, ROWS_PER_PAGE)
       .then(({ rows, meta }) => {
+        if (isOutdated()) return;
+
         this.rows = [...this.rows, ...rows.filter((row) => !this.rows.map((r) => r.record_id).includes(row.record_id))];
         this.rowsMeta = meta;
         this.currentPage += 1;
       })
       .catch(() => {
-        this.communicationError = true;
+        if (!isOutdated()) this.communicationError = true;
       })
       .finally(() => {
-        this.loadingRows = false;
+        if (!isOutdated()) this.loadingRows = false;
       });
   }
 

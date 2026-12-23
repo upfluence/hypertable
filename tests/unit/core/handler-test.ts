@@ -2,6 +2,7 @@ import { getContext, type TestContext } from '@ember/test-helpers';
 
 import { setupApplicationTest } from 'ember-qunit';
 import { module, test } from 'qunit';
+import { defer } from 'rsvp';
 import sinon from 'sinon';
 
 import TableHandler from '@upfluence/hypertable/core/handler';
@@ -64,6 +65,79 @@ module('Unit | core/handler', function (hooks) {
       assert.strictEqual(handler.rows[1].foo, 'second');
       assert.strictEqual(handler.rows[2].record_id, 14);
       assert.strictEqual(handler.rows[2].foo, 'third');
+    });
+
+    module('when the table is reset before the rows are loaded', (hooks) => {
+      hooks.beforeEach(function (this: TestContext) {
+        this.outdatedRequest = defer();
+        this.latestRequest = defer();
+        this.outdatedResponse = { rows: [{ record_id: 1 }, { record_id: 2 }], meta: { total: 40 } };
+        this.latestResponse = { rows: [{ record_id: 2 }, { record_id: 1 }], meta: { total: 60 } };
+        this.handler = new TableHandler(getContext(), this.tableManager, this.rowsFetcher);
+        sinon
+          .stub(this.rowsFetcher, 'fetch')
+          .onFirstCall()
+          .returns(this.outdatedRequest.promise)
+          .onSecondCall()
+          .returns(this.latestRequest.promise);
+
+        this.outdatedReset = this.handler.resetRows();
+        this.latestReset = this.handler.resetRows();
+      });
+
+      test('it only keeps the rows of the latest request', async function (this: TestContext, assert: Assert) {
+        this.outdatedRequest.resolve(this.outdatedResponse);
+        await this.outdatedReset;
+        this.latestRequest.resolve(this.latestResponse);
+        await this.latestReset;
+
+        assert.deepEqual(this.handler.rows, this.latestResponse.rows);
+        assert.deepEqual(this.handler.rowsMeta, { total: 60 });
+        assert.strictEqual(this.handler.currentPage, 2);
+      });
+
+      test('it only keeps the rows of the latest request when the outdated one is slower', async function (this: TestContext, assert: Assert) {
+        this.latestRequest.resolve(this.latestResponse);
+        await this.latestReset;
+        this.outdatedRequest.resolve(this.outdatedResponse);
+        await this.outdatedReset;
+
+        assert.deepEqual(this.handler.rows, this.latestResponse.rows);
+        assert.deepEqual(this.handler.rowsMeta, { total: 60 });
+        assert.strictEqual(this.handler.currentPage, 2);
+      });
+
+      test('it keeps loading until the latest request is over', async function (this: TestContext, assert: Assert) {
+        this.outdatedRequest.resolve(this.outdatedResponse);
+        await this.outdatedReset;
+
+        assert.true(this.handler.loadingRows);
+
+        this.latestRequest.resolve(this.latestResponse);
+        await this.latestReset;
+
+        assert.false(this.handler.loadingRows);
+      });
+
+      test('it ignores the error of the outdated request', async function (this: TestContext, assert: Assert) {
+        this.outdatedRequest.reject(new Error('timeout'));
+        await this.outdatedReset;
+        this.latestRequest.resolve(this.latestResponse);
+        await this.latestReset;
+
+        assert.false(this.handler.communicationError);
+        assert.deepEqual(this.handler.rows, this.latestResponse.rows);
+      });
+
+      test('it reports the error of the latest request', async function (this: TestContext, assert: Assert) {
+        this.outdatedRequest.resolve(this.outdatedResponse);
+        await this.outdatedReset;
+        this.latestRequest.reject(new Error('timeout'));
+        await this.latestReset;
+
+        assert.true(this.handler.communicationError);
+        assert.false(this.handler.loadingRows);
+      });
     });
   });
 
